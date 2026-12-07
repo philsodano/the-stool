@@ -1,36 +1,141 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Stool
 
-## Getting Started
+**Good times. Better deals.** Know before you go.
 
-First, run the development server:
+A mobile-first PWA for finding happy hours, drink and food specials, live music, and events at bars in college towns. It launches on Main Street in Newark, Delaware (University of Delaware).
+
+Every price, time, venue, and event in the bundled data comes from a cited source and carries a "checked" date. Anything that can't be confirmed is labeled. See [docs/DATA_POLICY.md](docs/DATA_POLICY.md).
+
+---
+
+## Status at a glance
+
+### Works now, with no credentials ("demo mode")
+
+| Area | What works |
+|---|---|
+| Consumer app | Home (happy hours now, today's specials, upcoming, live music tonight, featured, events, day selector, search, 12 filters), Specials (any day of the week), Explore (list + map, sort by what's on, distance, or name), bar profiles (hours table, entry policy, sources, report button), Events (Tonight / Tomorrow / This weekend + month calendar), Profile (favorites, saved specials and events, updates from favorites, theme, town, notification prefs) |
+| Specials engine | Timezone-aware (America/New_York, DST-safe), overnight windows, holiday and temporary exceptions, recurring / one-time / nth-weekday schedules, validity windows. Statuses: active, starts soon, upcoming, ended, expired, unavailable (venue closed). Unconfirmed items are never shown as "live". 34 unit tests |
+| Newark data | 10 Main Street venues, 9 happy hours, 65 specials, 12 events, 41 sources, 17-entry research log of excluded candidates. Checked 2026-12-07 |
+| Map | Leaflet + OpenStreetMap, venue pins with status, optional "near me" (location stays in the browser), walking directions via Google Maps links |
+| Verified Bar Program | Claim flow (venue → business → license + attestation → review) → admin approval → dashboard unlocks. Free; never affects ranking |
+| Business dashboard | Quick post (template → title → price → time → publish, under a minute on a phone), manage specials and happy hours, events, weekly hours, closures and special hours, announcements, profile, analytics |
+| Admin console | Overview, verification queue, user reports, establishments (add, remove, feature, staleness), data quality (stale, unconfirmed, conflicting, research log, sources), featured vs sponsored placements, towns, subscription tiers, analytics, audit log |
+| Compliance | 21+ age notice, Terms, Privacy, Responsible drinking page (SAMHSA helpline), no drinking gamification, "Sponsored" labels that never change organic ranking |
+| PWA | Manifest, icons, offline page, service worker (network-first pages, cached assets) |
+| JSON API | `/api/v1/towns`, `/api/v1/towns/{slug}`, `/api/v1/towns/{slug}/now?at=YYYY-MM-DDTHH:MM` |
+| Multi-town | Everything is keyed by town; admins can add a town without code changes |
+
+In demo mode, business and admin changes are saved in **your browser only** (localStorage). They show up across the app for you but nobody else. Every business and admin page says this in a banner.
+
+**Time travel for testing:** add `?at=2026-12-07T16:30` to any page to see the app as of that local time.
+
+### Needs credentials (the code is written; it needs keys)
+
+| Needs | Unlocks | Code |
+|---|---|---|
+| **Supabase** (URL + anon key) | Real database, shared data, magic-link sign-in, RLS-enforced business/admin permissions, verification RPC, audit log triggers, persistent reports and analytics | `supabase/migrations/*`, `src/lib/data/repository.ts`, `src/lib/client/actions.ts` |
+| **Mapbox** token (optional) | Mapbox tiles instead of OpenStreetMap | `src/components/map-view.tsx` |
+| **Vercel** (or any Node host) | Public URL | `npm run build` passes |
+| **GitHub repo** | Version control and CI | not created: this build environment can't create repos |
+
+### Not built yet
+
+- **Realtime UI updates.** Tables are in the Supabase realtime publication, but the UI refreshes on navigation and on a 30-second clock tick, not via subscriptions.
+- **Phone push notifications.** The service worker has a push handler and there's a `push_subscriptions` table, but no VAPID keys or sending job. In-app "updates from favorites" works.
+- **Photo, logo, menu, and evidence uploads.** Needs Supabase Storage buckets and upload UI. Venues show monograms; menus link to the venue's site.
+- **Automated data refresh.** Re-verification is manual (see the data policy). No scrapers or scheduled checks.
+- **Billing.** Subscription tiers exist in the schema and admin, but there's no Stripe integration. Paid placements are recorded but not invoiced.
+- **Email.** No transactional email (claim received or approved). Supabase sends the magic-link emails itself.
+- **Admin editing of existing records.** Admins can add, remove, and feature venues. Correcting a special or happy hour is done in the seed file or SQL, or by the verified business.
+- **Native apps.** The PWA installs to the home screen; there is no App Store build.
+- **Hours editor limits.** The dashboard edits one open–close window per day. Split hours (e.g. lunch and dinner with a gap) need SQL.
+- **Rate limiting** for reports is in-memory per server instance. Use a shared store (Redis, Supabase) for multi-instance hosting.
+
+---
+
+## Quick start
+
+Requires Node 22+.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev            # http://localhost:3000, demo mode
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+To try the whole business loop in demo mode:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Go to `/business/onboarding` and claim a venue.
+2. Go to `/admin/verification` and approve the claim.
+3. Go to `/business/dashboard`, post a special, and see it on `/specials` and the bar's page.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Connecting Supabase
 
-## Learn More
+1. Create a Supabase project.
+2. Run the migrations in order, then the seed:
+   ```bash
+   supabase db push            # or paste supabase/migrations/*.sql into the SQL editor
+   psql "$DATABASE_URL" -f supabase/seed.sql
+   ```
+3. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+4. In Supabase Auth, add `http://localhost:3000/auth/callback` (and your production URL) as redirect URLs.
+5. Sign in once through `/profile`, then make yourself an admin:
+   ```sql
+   update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'you@example.com');
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+If Supabase is configured but unreachable, the app falls back to the bundled seed data and says so in a banner.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | What it does |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm test` | Engine unit tests (Vitest) |
+| `npm run test:db` | Runs the migrations, seed, RLS policies, and mapper round-trip inside PGlite (Postgres in WASM). No Docker needed |
+| `npm run test:e2e` | Playwright: claim → approve → quick post → visible to consumers → report → admin queue. Needs `npm start` running and Chrome at `/usr/bin/google-chrome` |
+| `npm run db:seed-sql` | Regenerates `supabase/seed.sql` from the TypeScript seed |
+| `npm run icons` | Rasterizes the SVG logo into PWA icons |
 
-## Deploy on Vercel
+## Architecture
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/
+  app/
+    (app)/            consumer app: home, specials, explore, bars/[slug], events, profile, towns, legal
+    business/         The Stool for Business: landing, onboarding (claim), dashboard
+    admin/            admin console (one route, ten sections)
+    api/              reports, track, v1 public JSON API
+  lib/
+    engine/           pure, tested schedule/timezone engine
+    derive.ts         view models: what's on now, filters, staleness
+    data/seed/        sourced town datasets (newark.ts)
+    data/repository.ts  Supabase loader with seed fallback
+    client/           data context, persisted stores, actions (demo overlay or Supabase)
+  components/         UI kit, brand, cards, map, status badges
+supabase/
+  migrations/         schema (27 tables), RLS, triggers, RPCs, realtime publication
+  seed.sql            generated from the TypeScript seed
+scripts/              seed SQL generator, PGlite DB test, icons, screenshots, e2e
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Supabase (Postgres, Auth, RLS), Leaflet, Zod, Vitest, PGlite, Playwright.
+
+### Key design decisions
+
+- **The engine is pure.** `itemStatus(item, venue, now)` takes a zoned clock and returns a status, so every "is it on now?" rule is unit-tested, including overnight windows and DST.
+- **Overnight hours belong to the day they start.** A Friday 10 PM–2 AM special is a Friday special, still active at 1 AM Saturday.
+- **"Live" requires "confirmed".** An unconfirmed happy hour inside its window shows "Possibly on now · verify".
+- **Ranking ignores money.** Organic lists sort by timing and distance. Paid placements render in labeled slots only.
+- **Business posts are the top source.** The database stamps verified-business content as `confirmed` with a trigger; members can only write their own venue's rows (RLS).
+- **Privacy-light analytics.** Counts only: no user ids, no raw IPs (a daily-rotating hash is used for rate limiting).
+
+## Adding a town
+
+1. Admin → Towns → Add town (it starts as "coming soon"), or add a `TownDataset` in `src/lib/data/seed/`.
+2. Research venues following the data policy, with sources and dates.
+3. Set the town's status to `live` (seed file or SQL; there is no admin button for this yet).
+
+No code changes are required. Timezone, bounds, coverage area, and university are per-town.
