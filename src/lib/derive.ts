@@ -123,7 +123,7 @@ export function venueViews(d: TownDataset, now: ZonedNow, userLocation?: { lat: 
   const hh = happyHourViews(d, now);
   const tonight = eventOccurrences(d, now, now.date, now.date);
   const specials = specialViews(d, now);
-  return d.establishments.map((venue) => {
+  return [...d.establishments].sort(compareRank).map((venue) => {
     const mine = hh.filter((h) => h.venue.id === venue.id);
     const live = mine.find((h) => h.status.timing === "active" && h.status.live) ?? null;
     const maybe = live ? null : (mine.find((h) => h.status.timing === "active") ?? null);
@@ -141,6 +141,11 @@ export function venueViews(d: TownDataset, now: ZonedNow, userLocation?: { lat: 
       distanceMiles: userLocation ? haversineMiles(userLocation, venue) : null,
     };
   });
+}
+
+/** Default listing order: editorial rank (1 first), unranked after, then name. Never affected by payment. */
+export function compareRank(a: Pick<Establishment, "rank" | "name">, b: Pick<Establishment, "rank" | "name">): number {
+  return (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name);
 }
 
 // ---------------------------------------------------------------------------

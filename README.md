@@ -128,7 +128,7 @@ scripts/              seed SQL generator, PGlite DB test, icons, screenshots, e2
 - **The engine is pure.** `itemStatus(item, venue, now)` takes a zoned clock and returns a status, so every "is it on now?" rule is unit-tested, including overnight windows and DST.
 - **Overnight hours belong to the day they start.** A Friday 10 PM–2 AM special is a Friday special, still active at 1 AM Saturday.
 - **"Live" requires "confirmed".** An unconfirmed happy hour inside its window shows "Possibly on now · verify".
-- **Ranking ignores money.** Organic lists sort by timing and distance. Paid placements render in labeled slots only.
+- **Ranking is editorial, never paid.** Bars have an admin-set `rank` (Admin → Establishments, ▲/▼). It is the default order on Home and Explore ("Top spots"); on Home, a bar whose deals for the day are all over drops to the bottom. Paid placements render only in labeled slots and never change rank.
 - **Business posts are the top source.** The database stamps verified-business content as `confirmed` with a trigger; members can only write their own venue's rows (RLS).
 - **Privacy-light analytics.** Counts only: no user ids, no raw IPs (a daily-rotating hash is used for rate limiting).
 

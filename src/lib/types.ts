@@ -152,6 +152,8 @@ export interface Establishment {
   sponsored: boolean;
   /** Editorial pick by The Stool (unpaid). */
   featured: boolean;
+  /** Editorial default order (1 = listed first). Admin-set, unpaid; null sorts after ranked venues. */
+  rank: number | null;
 }
 
 export interface Announcement {

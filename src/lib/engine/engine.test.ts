@@ -40,6 +40,7 @@ const est = (overrides: Partial<Establishment> = {}): Establishment => ({
   sourceIds: [],
   sponsored: false,
   featured: false,
+  rank: null,
   ...overrides,
 });
 

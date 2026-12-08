@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useTown } from "@/lib/client/data-context";
 import { userStore } from "@/lib/client/user-store";
 import {
+  compareRank,
   eventOccurrences,
   happyHourViews,
   isOnDay,
@@ -14,7 +15,6 @@ import {
   type SpecialView,
   type VenueView,
 } from "@/lib/derive";
-import { timingRank } from "@/lib/engine/engine";
 import { addDays, DAY_NAMES, formatDays, formatMinutes, formatRange } from "@/lib/engine/time";
 import type { DealType } from "@/lib/types";
 import { SearchBox } from "@/components/filters";
@@ -47,9 +47,9 @@ interface VenueDeals {
   specials: SpecialView[];
 }
 
-/** Rank so whatever is on now (then soonest) comes first. */
-const rankOf = (d: VenueDeals) =>
-  Math.min(...d.happyHours.map((h) => timingRank(h.status.timing)), ...d.specials.map((s) => timingRank(s.status.timing)), 99);
+const DONE = new Set(["ended", "expired", "unavailable"]);
+/** A bar whose deals for the day are all over (or the bar is closed) drops to the bottom. */
+const allDone = (d: VenueDeals) => [...d.happyHours.map((h) => h.status.timing), ...d.specials.map((s) => s.status.timing)].every((t) => DONE.has(t)) ? 1 : 0;
 
 export function HomeScreen() {
   const { data, now } = useTown();
@@ -86,7 +86,7 @@ export function HomeScreen() {
     return [...map.values()]
       .filter((d) => tab !== "favorites" || favorites.includes(d.view.venue.id))
       .filter((d) => matchesQuery(d.view, [...d.specials.map((s) => s.special.title), ...d.happyHours.flatMap((h) => h.items.map((i) => i.title))]))
-      .sort((a, b) => rankOf(a) - rankOf(b) || a.view.venue.name.localeCompare(b.view.venue.name));
+      .sort((a, b) => allDone(a) - allDone(b) || compareRank(a.view.venue, b.view.venue));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, hhs, specials, byId, favorites, q]);
 

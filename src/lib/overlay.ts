@@ -89,6 +89,7 @@ export interface Overlay {
   establishments: Establishment[];
   verified: string[];
   featured: Record<string, boolean>;
+  ranks: Record<string, number | null>;
   towns: CollegeTown[];
   placements: DemoPlacement[];
   reports: DemoReport[];
@@ -112,6 +113,7 @@ export const EMPTY_OVERLAY: Overlay = {
   establishments: [],
   verified: [],
   featured: {},
+  ranks: {},
   towns: [],
   placements: [],
   reports: [],
@@ -141,6 +143,7 @@ export function applyOverlay(d: TownDataset, o: Overlay, today: ISODate): TownDa
         ...patched,
         verifiedBusiness: e.verifiedBusiness || o.verified.includes(e.id),
         featured: o.featured[e.id] ?? (e.featured || editorial),
+        rank: e.id in o.ranks ? o.ranks[e.id] : e.rank,
         sponsored: e.sponsored || sponsored,
         hours: hours
           ? { windows: hours, meta: { sourceIds: [], verifiedAt: today, confidence: "confirmed" as const, note: "Updated by the verified business." } }

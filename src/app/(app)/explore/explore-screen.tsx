@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { useTown } from "@/lib/client/data-context";
 import { requestLocation, useUserLocation } from "@/lib/client/location";
-import { specialViews, venueMatches, venueViews, type FilterKey } from "@/lib/derive";
+import { compareRank, specialViews, venueMatches, venueViews, type FilterKey } from "@/lib/derive";
 import { FilterChips, SearchBox, useToggleSet } from "@/components/filters";
 import { VenueCard } from "@/components/cards";
 import { Button, Chip, EmptyState } from "@/components/ui";
@@ -13,7 +13,7 @@ const MapView = dynamic(() => import("@/components/map-view").then((m) => m.MapV
   loading: () => <div className="grid h-full place-items-center text-sm text-muted">Loading map…</div>,
 });
 
-type Sort = "status" | "name" | "distance";
+type Sort = "top" | "status" | "name" | "distance";
 
 export function ExploreScreen({ initialView }: { initialView: "list" | "map" }) {
   const { data, now } = useTown();
@@ -21,7 +21,7 @@ export function ExploreScreen({ initialView }: { initialView: "list" | "map" }) 
   const [view, setView] = useState(initialView);
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Set<FilterKey>>(new Set());
-  const [sort, setSort] = useState<Sort>("status");
+  const [sort, setSort] = useState<Sort>("top");
   const [selected, setSelected] = useState<string | null>(null);
   const toggle = useToggleSet(filters, setFilters);
 
@@ -31,7 +31,7 @@ export function ExploreScreen({ initialView }: { initialView: "list" | "map" }) 
     const list = all.filter((v) => venueMatches(v, filters, specials, query));
     const score = (v: (typeof list)[number]) => (v.happyHourNow ? 0 : v.open.state === "open" ? 1 : v.happyHourSoon ? 2 : 3);
     return list.sort((a, b) =>
-      sort === "name" ? a.venue.name.localeCompare(b.venue.name) : sort === "distance" && a.distanceMiles !== null ? a.distanceMiles - (b.distanceMiles ?? 0) : score(a) - score(b) || a.venue.name.localeCompare(b.venue.name),
+      sort === "name" ? a.venue.name.localeCompare(b.venue.name) : sort === "distance" && a.distanceMiles !== null ? a.distanceMiles - (b.distanceMiles ?? 0) : sort === "status" ? score(a) - score(b) || compareRank(a.venue, b.venue) : compareRank(a.venue, b.venue),
     );
   }, [all, filters, specials, query, sort]);
 
@@ -73,6 +73,7 @@ export function ExploreScreen({ initialView }: { initialView: "list" | "map" }) 
         <>
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted">Sort:</span>
+            <Chip active={sort === "top"} onClick={() => setSort("top")}>Top spots</Chip>
             <Chip active={sort === "status"} onClick={() => setSort("status")}>What&apos;s on</Chip>
             <Chip active={sort === "name"} onClick={() => setSort("name")}>A–Z</Chip>
             <Chip active={sort === "distance"} onClick={() => { if (loc.status !== "granted") requestLocation(); setSort("distance"); }}>Distance</Chip>

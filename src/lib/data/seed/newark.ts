@@ -130,6 +130,7 @@ export const establishments: Establishment[] = [
   {
     ...base,
     id: "est-klondike-kates",
+    rank: 3,
     slug: "klondike-kates",
     name: "Klondike Kate's",
     address: "158 E Main St, Newark, DE 19711",
@@ -159,6 +160,7 @@ export const establishments: Establishment[] = [
   {
     ...base,
     id: "est-grotto-pizza",
+    rank: 1,
     slug: "grotto-pizza",
     name: "Grotto Pizza",
     address: "45 E Main St, Newark, DE 19711",
@@ -182,6 +184,7 @@ export const establishments: Establishment[] = [
   {
     ...base,
     id: "est-santa-fe",
+    rank: 6,
     slug: "santa-fe-mexican-grill",
     name: "Santa Fe Mexican Grill",
     address: "190 E Main St, Newark, DE 19711",
@@ -213,6 +216,7 @@ export const establishments: Establishment[] = [
   {
     ...base,
     id: "est-rockwells",
+    rank: 5,
     slug: "rockwells-on-main",
     name: "Rockwell's on Main",
     address: "147 E Main St, Newark, DE 19711",
@@ -269,6 +273,7 @@ export const establishments: Establishment[] = [
   {
     ...base,
     id: "est-home-grown",
+    rank: 11,
     slug: "home-grown-cafe",
     name: "Home Grown Cafe",
     address: "126 E Main St, Newark, DE 19711",
@@ -330,6 +335,7 @@ export const establishments: Establishment[] = [
   {
     ...base,
     id: "est-caffe-gelato",
+    rank: 8,
     slug: "caffe-gelato",
     name: "Caffé Gelato",
     address: "90 E Main St, Newark, DE 19711",
@@ -365,6 +371,7 @@ export const establishments: Establishment[] = [
   {
     ...base,
     id: "est-grain",
+    rank: 7,
     slug: "grain-craft-bar-kitchen",
     name: "Grain Craft Bar + Kitchen",
     address: "270 E Main St, Newark, DE 19711",
@@ -396,6 +403,7 @@ export const establishments: Establishment[] = [
   {
     ...base,
     id: "est-green-mansion",
+    rank: 4,
     slug: "the-green-mansion-hyatt-place",
     name: "The Green Mansion at Hyatt Place",
     address: "94 E Main St, Newark, DE 19711",
@@ -428,6 +436,7 @@ export const establishments: Establishment[] = [
   {
     ...base,
     id: "est-taverna",
+    rank: 10,
     slug: "taverna-rustic-italian",
     name: "Taverna Rustic Italian",
     address: "121 E Main St, Newark, DE 19711",
@@ -454,6 +463,7 @@ export const establishments: Establishment[] = [
   {
     ...base,
     id: "est-deer-park",
+    rank: 2,
     slug: "deer-park-tavern",
     name: "Deer Park Tavern",
     address: "108 W Main St, Newark, DE 19711",
@@ -484,6 +494,7 @@ export const establishments: Establishment[] = [
   {
     ...base,
     id: "est-founding-brothers",
+    rank: 9,
     slug: "founding-brothers",
     name: "Founding Brothers",
     address: "168 E Main St, Newark, DE 19711",

@@ -9,6 +9,7 @@ import {
   adminAddTown,
   adminRemoveEstablishment,
   adminSetFeatured,
+  adminSetRanks,
   adminSetTierActive,
   decideClaim,
   overlayStore,
@@ -17,7 +18,7 @@ import {
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { hasSupabase } from "@/lib/config";
 import { newId, type AuditEntry, type DemoClaim, type DemoPlacement, type DemoReport } from "@/lib/overlay";
-import { staleness } from "@/lib/derive";
+import { compareRank, staleness } from "@/lib/derive";
 import { addDays } from "@/lib/engine/time";
 import type { CollegeTown, Establishment } from "@/lib/types";
 import { SECTIONS, type SectionKey } from "./sections";
@@ -291,6 +292,25 @@ function Establishments({ after }: { after: () => void }) {
   const inBounds = Number.isFinite(latN) && Number.isFinite(lngN) && latN >= s - 0.02 && latN <= n + 0.02 && lngN >= w - 0.02 && lngN <= e + 0.02;
   const valid = f.name.trim().length > 1 && f.address.trim().length > 4 && f.lat !== "" && f.lng !== "" && inBounds && /^https?:\/\//.test(f.sourceUrl);
 
+  const sorted = [...data.establishments].sort(compareRank);
+  const ranked = sorted.filter((v) => v.rank !== null);
+  async function saveOrder(ids: string[], unranked: string[] = []) {
+    await adminSetRanks([...ids.map((id, i) => ({ id, rank: i + 1 })), ...unranked.map((id) => ({ id, rank: null }))]);
+    after();
+  }
+  function move(id: string, dir: -1 | 1) {
+    const ids = ranked.map((x) => x.id);
+    const i = ids.indexOf(id), j = i + dir;
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    void saveOrder(ids);
+  }
+  function toggleRanked(id: string) {
+    const ids = ranked.map((x) => x.id);
+    if (ids.includes(id)) void saveOrder(ids.filter((x) => x !== id), [id]);
+    else void saveOrder([...ids, id]);
+  }
+
   async function add() {
     setErr("");
     const est: Establishment = {
@@ -300,7 +320,7 @@ function Establishments({ after }: { after: () => void }) {
       entryPolicy: { text: null, meta: { sourceIds: [], verifiedAt: now.date, confidence: "unconfirmed" } },
       hours: { windows: [], unknownDays: [0, 1, 2, 3, 4, 5, 6], meta: { sourceIds: [], verifiedAt: now.date, confidence: "unconfirmed", note: `Hours not yet researched. Listing source: ${f.sourceUrl}` } },
       kitchenHours: null, exceptions: [], announcements: [], status: "active", verifiedBusiness: false, logoUrl: null, photos: [],
-      lastVerifiedAt: now.date, sourceIds: [], sponsored: false, featured: false,
+      lastVerifiedAt: now.date, sourceIds: [], sponsored: false, featured: false, rank: null,
     };
     if (data.establishments.some((x) => x.slug === est.slug)) return setErr("A venue with that name already exists.");
     try { await adminAddEstablishment(est); after(); setF({ name: "", address: "", lat: "", lng: "", website: "", phone: "", sourceUrl: "" }); } catch (x) { setErr(x instanceof Error ? x.message : "Failed"); }
@@ -309,11 +329,20 @@ function Establishments({ after }: { after: () => void }) {
   return (
     <div className="space-y-6">
       <SectionHeader title="Establishments" eyebrow={`${data.establishments.length} listed`} />
+      <p className="-mt-2 text-sm text-muted">Order = default ranking everywhere bars are listed (Home, Explore &ldquo;Top spots&rdquo;, map list). It&apos;s editorial: paid placements never change it.</p>
       <Card className="divide-y divide-line">
-        {data.establishments.map((v) => {
+        {sorted.map((v) => {
           const st = staleness(v.lastVerifiedAt, now.date);
+          const idx = ranked.findIndex((x) => x.id === v.id);
           return (
             <div key={v.id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
+              <div className="flex items-center gap-1">
+                <span className="tabular w-6 text-center font-display text-lg font-semibold">{v.rank ?? "–"}</span>
+                <div className="flex flex-col">
+                  <button aria-label={`Move ${v.name} up`} disabled={idx <= 0} onClick={() => move(v.id, -1)} className="px-1 text-xs leading-none text-muted hover:text-ink disabled:opacity-30">▲</button>
+                  <button aria-label={`Move ${v.name} down`} disabled={idx < 0 || idx === ranked.length - 1} onClick={() => move(v.id, 1)} className="px-1 text-xs leading-none text-muted hover:text-ink disabled:opacity-30">▼</button>
+                </div>
+              </div>
               <div className="min-w-0 flex-1">
                 <Link href={`/bars/${v.slug}`} className="font-semibold hover:underline">{v.name}</Link>
                 <p className="text-xs text-muted">{v.address} · checked {v.lastVerifiedAt} ({st.days}d)</p>
@@ -324,6 +353,7 @@ function Establishments({ after }: { after: () => void }) {
                 {v.sponsored && <Badge tone="neutral">Sponsored</Badge>}
                 <Badge tone={st.level === "fresh" ? "live" : st.level === "aging" ? "warn" : "danger"}>{st.level}</Badge>
               </div>
+              <Button size="sm" variant="ghost" onClick={() => toggleRanked(v.id)}>{v.rank === null ? "Rank" : "Unrank"}</Button>
               <Button size="sm" variant="secondary" onClick={async () => { await adminSetFeatured(v.id, !v.featured); after(); }}>{v.featured ? "Unfeature" : "Feature"}</Button>
               <Button size="sm" variant="ghost" onClick={async () => { if (confirm(`Remove ${v.name} from listings? (Marks it closed; history is kept.)`)) { await adminRemoveEstablishment(v.id, v.name); after(); } }}>Remove</Button>
             </div>

@@ -194,6 +194,8 @@ async function main() {
     return r.rows.length === 0;
   }));
   check("verified owner cannot feature own venue", await as(OWNER, () => fails(() => db.exec(`update establishments set featured = true where external_key = '${estKey}'`))));
+  check("verified owner cannot change own rank", await as(OWNER, () => fails(() => db.exec(`update establishments set rank = 1 where external_key = '${estKey}'`))));
+  check("ranks seeded", (await count("select count(*)::int n from establishments where rank is not null")) === newarkDataset.establishments.filter((e) => e.rank !== null).length);
   check("verified owner can publish a new special", !(await as(OWNER, () => fails(() => db.exec(
     `insert into specials (establishment_id, title, category, deal_types, price, schedule_kind, days, start_time, end_time) values ((select id from establishments where external_key = '${estKey}'), 'Taco Tuesday test', 'daily', array['food']::deal_type[], 2, 'recurring', array[2]::smallint[], '16:00', '22:00')`,
   )))));

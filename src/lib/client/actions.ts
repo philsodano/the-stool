@@ -317,6 +317,17 @@ export async function adminSetFeatured(id: string, featured: boolean): Promise<v
   audit("admin", featured ? "feature" : "unfeature", id);
 }
 
+/** Editorial default order (1 = first). The admin UI sends the full renumbered list so ranks stay 1..n. */
+export async function adminSetRanks(order: { id: string; rank: number | null }[]): Promise<void> {
+  if (hasSupabase) {
+    const c = sb();
+    for (const r of order) await unwrap(c.from("establishments").update({ rank: r.rank }).eq("id", r.id));
+    return;
+  }
+  overlayStore.set((o) => ({ ...o, ranks: { ...o.ranks, ...Object.fromEntries(order.map((r) => [r.id, r.rank])) } }));
+  audit("admin", "set_ranks", order.filter((r) => r.rank !== null).length + " ranked", order.filter((r) => r.rank !== null).sort((a, b) => a.rank! - b.rank!).map((r) => r.id).slice(0, 5).join(", "));
+}
+
 export async function adminAddPlacement(p: Omit<DemoPlacement, "id">): Promise<void> {
   if (hasSupabase) {
     await unwrap(

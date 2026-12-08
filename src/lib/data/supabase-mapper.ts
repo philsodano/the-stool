@@ -163,6 +163,7 @@ export function mapTownRows(raw: RawTownRows): TownDataset {
       sourceIds,
       sponsored: false, // derived from active placements, never from the row itself
       featured: !!e.featured,
+      rank: e.rank == null ? null : Number(e.rank),
     };
   });
 
