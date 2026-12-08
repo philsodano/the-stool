@@ -144,7 +144,7 @@ export function venueViews(d: TownDataset, now: ZonedNow, userLocation?: { lat: 
 }
 
 /** The top-ranked bars always open every Home segment, even with nothing posted (shown as "nothing posted"). */
-export const PINNED_RANK_MAX = 4;
+export const PINNED_RANK_MAX = 5;
 export const isPinned = (e: Pick<Establishment, "rank">) => e.rank !== null && e.rank <= PINNED_RANK_MAX;
 
 /** Default listing order: editorial rank (1 first), unranked after, then name. Never affected by payment. */
