@@ -11,6 +11,7 @@ import {
   specialViews,
   venueViews,
   weekFrom,
+  type EventOccurrenceView,
   type HappyHourView,
   type SpecialView,
   type VenueView,
@@ -45,11 +46,12 @@ interface VenueDeals {
   view: VenueView;
   happyHours: HappyHourView[];
   specials: SpecialView[];
+  events: EventOccurrenceView[];
 }
 
 const DONE = new Set(["ended", "expired", "unavailable"]);
 /** A bar whose deals for the day are all over (or the bar is closed) drops to the bottom. */
-const allDone = (d: VenueDeals) => [...d.happyHours.map((h) => h.status.timing), ...d.specials.map((s) => s.status.timing)].every((t) => DONE.has(t)) ? 1 : 0;
+const allDone = (d: VenueDeals) => d.events.length ? 0 : [...d.happyHours.map((h) => h.status.timing), ...d.specials.map((s) => s.status.timing)].every((t) => DONE.has(t)) ? 1 : 0;
 
 export function HomeScreen() {
   const { data, now } = useTown();
@@ -90,27 +92,29 @@ export function HomeScreen() {
   const whenLabel = (d: ISODate, start: number | null) =>
     `${d === addDays(now.date, 1) ? "tomorrow" : formatDateShort(d)}${start != null ? ` ${formatMinutes(start)}` : ""}`;
 
+  const events = useMemo(() => {
+    const list = eventOccurrences(data, now, date, date).filter((e) => !(day === 0 && e.status?.timing === "ended"));
+    return list.filter((e) => !q || `${e.event.title} ${e.event.performer ?? ""} ${e.venue.name}`.toLowerCase().includes(q));
+  }, [data, now, date, day, q]);
   const grouped = useMemo(() => {
     const map = new Map<string, VenueDeals>();
     const slot = (id: string) => {
       const view = byId.get(id);
       if (!view) return null;
-      if (!map.has(id)) map.set(id, { view, happyHours: [], specials: [] });
+      if (!map.has(id)) map.set(id, { view, happyHours: [], specials: [], events: [] });
       return map.get(id)!;
     };
     if (segmentHasHH) for (const h of hhs) slot(h.venue.id)?.happyHours.push(h);
     for (const s of specials) if (segmentSpecial(s)) slot(s.venue.id)?.specials.push(s);
+    // "All" (and Favorites) also count tonight's trivia, music and other events as something on.
+    if (tab === "all" || tab === "favorites") for (const e of events) slot(e.venue.id)?.events.push(e);
     return [...map.values()]
       .filter((d) => inScope(d.view) && !allDone(d))
       .filter((d) => matchesQuery(d.view, [...d.specials.map((s) => s.special.title), ...d.happyHours.flatMap((h) => h.items.map((i) => i.title))]))
       .sort((a, b) => compareRank(a.view.venue, b.view.venue));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, hhs, specials, byId, favorites, q]);
+  }, [tab, hhs, specials, events, byId, favorites, q]);
 
-  const events = useMemo(() => {
-    const list = eventOccurrences(data, now, date, date).filter((e) => !(day === 0 && e.status?.timing === "ended"));
-    return list.filter((e) => !q || `${e.event.title} ${e.event.performer ?? ""} ${e.venue.name}`.toLowerCase().includes(q));
-  }, [data, now, date, day, q]);
   const eventVenues = venues.filter((v) => inScope(v) && events.some((e) => e.venue.id === v.venue.id));
 
   const active = new Set(tab === "events" ? eventVenues.map((v) => v.venue.id) : grouped.map((d) => d.view.venue.id));
@@ -121,12 +125,16 @@ export function HomeScreen() {
       const e = aheadEvents.find((x) => x.venue.id === v.venue.id);
       return e ? { text: `Next: ${e.event.title}, ${whenLabel(e.occurrence.date, e.occurrence.start)}${unconf(e.event.meta)}` } : { text: "No upcoming events posted." };
     }
+    const withEvents = tab === "all" || tab === "favorites";
+    const nextEvent = withEvents ? aheadEvents.find((x) => x.venue.id === v.venue.id) : undefined;
     for (const d of ahead) {
+      if (nextEvent && nextEvent.occurrence.date === d.date) break;
       const h = segmentHasHH ? d.hhs.find((x) => x.venue.id === v.venue.id) : undefined;
       if (h) return { text: `Next: ${h.happyHour.title}, ${whenLabel(d.date, h.status.occurrence?.start ?? null)}${unconf(h.happyHour.meta)}` };
       const sp = d.specials.filter((x) => x.venue.id === v.venue.id && segmentSpecial(x)).sort((a, b) => (a.status.occurrence?.start ?? 0) - (b.status.occurrence?.start ?? 0))[0];
       if (sp) return { text: `Next: ${sp.special.title}, ${whenLabel(d.date, sp.status.occurrence?.start ?? null)}${unconf(sp.special.meta)}` };
     }
+    if (nextEvent) return { text: `Next: ${nextEvent.event.title}, ${whenLabel(nextEvent.occurrence.date, nextEvent.occurrence.start)}${unconf(nextEvent.event.meta)}` };
     const undated = data.specials.some((x) => x.establishmentId === v.venue.id && x.schedule.kind === "unscheduled");
     return undated
       ? { text: "Has specials posted without days or times.", hint: true }
@@ -230,7 +238,7 @@ export function HomeScreen() {
 }
 
 function VenueDealsCard({ deals, tab }: { deals: VenueDeals; tab: Tab }) {
-  const { view, happyHours, specials } = deals;
+  const { view, happyHours, specials, events } = deals;
   const { venue } = view;
   const shown = tab === "all" ? specials.slice(0, 4) : specials.slice(0, 6);
   return (
@@ -248,6 +256,11 @@ function VenueDealsCard({ deals, tab }: { deals: VenueDeals; tab: Tab }) {
         <SaveButton list="favorites" id={venue.id} establishmentId={venue.id} label={venue.name} />
       </div>
 
+      {events.length > 0 && (
+        <ul className="mt-2 divide-y divide-line rounded-xl border border-line px-3">
+          {events.map((e) => <EventRow key={`${e.event.id}-${e.occurrence.date}`} view={e} />)}
+        </ul>
+      )}
       {happyHours.map((h) => (
         <div key={h.happyHour.id} className={cx("mt-3 rounded-xl border p-3", h.status.timing === "active" && h.status.live ? "border-gold/60 bg-gold/5" : "border-line")}>
           <div className="flex items-start justify-between gap-2">
