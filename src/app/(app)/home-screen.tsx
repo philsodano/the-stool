@@ -5,7 +5,6 @@ import { useTown } from "@/lib/client/data-context";
 import { userStore } from "@/lib/client/user-store";
 import {
   compareRank,
-  isPinned,
   eventOccurrences,
   happyHourViews,
   isOnDay,
@@ -16,8 +15,8 @@ import {
   type SpecialView,
   type VenueView,
 } from "@/lib/derive";
-import { addDays, DAY_NAMES, formatDays, formatMinutes, formatRange } from "@/lib/engine/time";
-import type { DealType } from "@/lib/types";
+import { addDays, DAY_NAMES, formatDateShort, formatDays, formatMinutes, formatRange } from "@/lib/engine/time";
+import type { DealType, ISODate } from "@/lib/types";
 import { SearchBox } from "@/components/filters";
 import { EventRow, Price, SpecialRow, VenueCard, VenueTraits, VerifiedCheck } from "@/components/cards";
 import { OpenBadge, TimingBadge } from "@/components/status";
@@ -70,11 +69,28 @@ export function HomeScreen() {
 
   const matchesQuery = (v: VenueView, titles: string[]) => !q || [v.venue.name, ...v.venue.atmosphere, ...titles].join(" ").toLowerCase().includes(q);
 
+  const segmentSpecial = (s: SpecialView) =>
+    tab === "food" ? s.special.dealTypes.includes("food")
+    : tab === "drinks" ? !s.special.happyHourId && s.special.dealTypes.some((t) => DRINK_TYPES.includes(t))
+    : !s.special.happyHourId;
+  const segmentHasHH = tab !== "food";
+  const inScope = (v: VenueView) => (tab === "favorites" ? favorites.includes(v.venue.id) : true);
+
+  // Lookahead for the "Next:" line on bars with nothing for the chosen day.
+  const ahead = useMemo(
+    () =>
+      Array.from({ length: 14 }, (_, k) => {
+        const d = addDays(date, k + 1);
+        return { date: d, hhs: happyHourViews(data, now, d).filter((h) => isOnDay(h.status)), specials: specialViews(data, now, d).filter((s) => isOnDay(s.status)) };
+      }),
+    [data, now, date],
+  );
+  const aheadEvents = useMemo(() => eventOccurrences(data, now, addDays(date, 1), addDays(date, 30)), [data, now, date]);
+  const unconf = (m: { confidence: string }) => (m.confidence === "confirmed" ? "" : " (unconfirmed)");
+  const whenLabel = (d: ISODate, start: number | null) =>
+    `${d === addDays(now.date, 1) ? "tomorrow" : formatDateShort(d)}${start != null ? ` ${formatMinutes(start)}` : ""}`;
+
   const grouped = useMemo(() => {
-    const pickSpecial = (s: SpecialView) =>
-      tab === "food" ? s.special.dealTypes.includes("food")
-      : tab === "drinks" ? !s.special.happyHourId && s.special.dealTypes.some((t) => DRINK_TYPES.includes(t))
-      : !s.special.happyHourId;
     const map = new Map<string, VenueDeals>();
     const slot = (id: string) => {
       const view = byId.get(id);
@@ -82,28 +98,40 @@ export function HomeScreen() {
       if (!map.has(id)) map.set(id, { view, happyHours: [], specials: [] });
       return map.get(id)!;
     };
-    if (tab !== "food") for (const h of hhs) slot(h.venue.id)?.happyHours.push(h);
-    for (const s of specials) if (pickSpecial(s)) slot(s.venue.id)?.specials.push(s);
-    // Top-ranked bars always get their slot (and every favorite does on the Favorites tab), deals or not.
-    for (const v of venues) if (tab === "favorites" ? favorites.includes(v.venue.id) : isPinned(v.venue)) slot(v.venue.id);
-    const pinned = (d: VenueDeals) => (isPinned(d.view.venue) ? 0 : 1);
+    if (segmentHasHH) for (const h of hhs) slot(h.venue.id)?.happyHours.push(h);
+    for (const s of specials) if (segmentSpecial(s)) slot(s.venue.id)?.specials.push(s);
     return [...map.values()]
-      .filter((d) => tab !== "favorites" || favorites.includes(d.view.venue.id))
+      .filter((d) => inScope(d.view) && !allDone(d))
       .filter((d) => matchesQuery(d.view, [...d.specials.map((s) => s.special.title), ...d.happyHours.flatMap((h) => h.items.map((i) => i.title))]))
-      .sort((a, b) => pinned(a) - pinned(b) || (pinned(a) ? allDone(a) - allDone(b) : 0) || compareRank(a.view.venue, b.view.venue));
+      .sort((a, b) => compareRank(a.view.venue, b.view.venue));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, hhs, specials, byId, favorites, q, venues]);
+  }, [tab, hhs, specials, byId, favorites, q]);
 
   const events = useMemo(() => {
     const list = eventOccurrences(data, now, date, date).filter((e) => !(day === 0 && e.status?.timing === "ended"));
     return list.filter((e) => !q || `${e.event.title} ${e.event.performer ?? ""} ${e.venue.name}`.toLowerCase().includes(q));
   }, [data, now, date, day, q]);
-  const pinnedVenues = venues.filter((v) => isPinned(v.venue) && (!q || v.venue.name.toLowerCase().includes(q) || events.some((e) => e.venue.id === v.venue.id)));
-  const otherEvents = events.filter((e) => !pinnedVenues.some((v) => v.venue.id === e.venue.id));
-  const comingUp = useMemo(
-    () => eventOccurrences(data, now, addDays(date, 1), addDays(now.date, 60)).filter((e) => e.event.schedule.kind === "one_time").slice(0, 6),
-    [data, now, date],
-  );
+  const eventVenues = venues.filter((v) => inScope(v) && events.some((e) => e.venue.id === v.venue.id));
+
+  const active = new Set(tab === "events" ? eventVenues.map((v) => v.venue.id) : grouped.map((d) => d.view.venue.id));
+  const quiet = venues.filter((v) => inScope(v) && !active.has(v.venue.id) && matchesQuery(v, []));
+
+  function nextFor(v: VenueView): { text: string; hint?: boolean } {
+    if (tab === "events") {
+      const e = aheadEvents.find((x) => x.venue.id === v.venue.id);
+      return e ? { text: `Next: ${e.event.title}, ${whenLabel(e.occurrence.date, e.occurrence.start)}${unconf(e.event.meta)}` } : { text: "No upcoming events posted." };
+    }
+    for (const d of ahead) {
+      const h = segmentHasHH ? d.hhs.find((x) => x.venue.id === v.venue.id) : undefined;
+      if (h) return { text: `Next: ${h.happyHour.title}, ${whenLabel(d.date, h.status.occurrence?.start ?? null)}${unconf(h.happyHour.meta)}` };
+      const sp = d.specials.filter((x) => x.venue.id === v.venue.id && segmentSpecial(x)).sort((a, b) => (a.status.occurrence?.start ?? 0) - (b.status.occurrence?.start ?? 0))[0];
+      if (sp) return { text: `Next: ${sp.special.title}, ${whenLabel(d.date, sp.status.occurrence?.start ?? null)}${unconf(sp.special.meta)}` };
+    }
+    const undated = data.specials.some((x) => x.establishmentId === v.venue.id && x.schedule.kind === "unscheduled");
+    return undated
+      ? { text: "Has specials posted without days or times.", hint: true }
+      : { text: `No upcoming ${tab === "food" ? "food deals" : tab === "drinks" ? "drink deals" : "deals"} posted.` };
+  }
   const featured = venues.filter((v) => v.venue.featured || v.venue.sponsored);
   const dayLabel = day === 0 ? "today" : DAY_NAMES[week[day].weekday];
 
@@ -149,51 +177,38 @@ export function HomeScreen() {
           <div>
             <SectionHeader title={day === 0 ? "Tonight" : DAY_NAMES[week[day].weekday]} eyebrow="Live music, trivia & events" action={<Link href="/events" className="text-sm font-semibold text-accent">Calendar →</Link>} />
             <div className="space-y-3">
-              {pinnedVenues.map((v) => {
-                const mine = events.filter((e) => e.venue.id === v.venue.id);
-                return (
-                  <Card key={v.venue.id} className="p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <Link href={`/bars/${v.venue.slug}`} className="font-display text-xl leading-tight font-semibold hover:underline">{v.venue.name}</Link>
-                        <div className="mt-1 flex flex-wrap items-center gap-1.5"><OpenBadge status={v.open} /><span className="text-xs text-muted">{v.open.label}</span></div>
-                      </div>
-                      <SaveButton list="favorites" id={v.venue.id} establishmentId={v.venue.id} label={v.venue.name} />
+              {eventVenues.map((v) => (
+                <Card key={v.venue.id} className="p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link href={`/bars/${v.venue.slug}`} className="font-display text-xl leading-tight font-semibold hover:underline">{v.venue.name}</Link>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5"><OpenBadge status={v.open} /><span className="text-xs text-muted">{v.open.label}</span></div>
                     </div>
-                    {mine.length ? (
-                      <ul className="mt-1 divide-y divide-line">{mine.map((e) => <EventRow key={`${e.event.id}-${e.occurrence.date}`} view={e} />)}</ul>
-                    ) : (
-                      <p className="mt-2 text-sm text-muted">No events posted for {dayLabel === "today" ? "tonight" : dayLabel}.</p>
-                    )}
-                  </Card>
-                );
-              })}
-              {otherEvents.length > 0 && (
-                <Card className="px-4"><ul className="divide-y divide-line">{otherEvents.map((e) => <EventRow key={`${e.event.id}-${e.occurrence.date}`} view={e} />)}</ul></Card>
-              )}
-              {pinnedVenues.length === 0 && otherEvents.length === 0 && (
-                <EmptyState title={`Nothing posted for ${dayLabel}`} body="Trivia, bingo, karaoke and live music show up here when venues publish them." />
-              )}
+                    <SaveButton list="favorites" id={v.venue.id} establishmentId={v.venue.id} label={v.venue.name} />
+                  </div>
+                  <ul className="mt-1 divide-y divide-line">{events.filter((e) => e.venue.id === v.venue.id).map((e) => <EventRow key={`${e.event.id}-${e.occurrence.date}`} view={e} />)}</ul>
+                </Card>
+              ))}
+              {eventVenues.length === 0 && <EmptyState title={`No events posted for ${dayLabel === "today" ? "tonight" : dayLabel}`} body="Here's when each bar's next one is." />}
             </div>
           </div>
-          {comingUp.length > 0 && !q && (
-            <div>
-              <SectionHeader title="Coming up" />
-              <Card className="px-4"><ul className="divide-y divide-line">{comingUp.map((e) => <EventRow key={`${e.event.id}-${e.occurrence.date}`} view={e} showDate />)}</ul></Card>
-            </div>
-          )}
+          <QuietList venues={quiet} nextFor={nextFor} title={`Nothing posted for ${dayLabel === "today" ? "tonight" : dayLabel}`} />
         </section>
       ) : (
         <section className="space-y-3">
           {tab === "favorites" && favorites.length === 0 ? (
             <EmptyState title="No favorite spots yet" body="Tap the heart on any bar to keep it here with its deals for the day." action={<ButtonLink href="/explore" variant="secondary">Browse bars</ButtonLink>} />
-          ) : grouped.length ? (
-            grouped.map((d) => <VenueDealsCard key={d.view.venue.id} deals={d} tab={tab} dayLabel={dayLabel} />)
           ) : (
-            <EmptyState
-              title={q ? "No matches" : `No ${tab === "food" ? "food deals" : tab === "drinks" ? "drink deals" : "deals"} posted for ${dayLabel}`}
-              body={q ? "Try another search." : "Most Main Street happy hours run weekdays, roughly 3–6 PM. Try another day."}
-            />
+            <>
+              {grouped.map((d) => <VenueDealsCard key={d.view.venue.id} deals={d} tab={tab} />)}
+              {grouped.length === 0 && (
+                <EmptyState
+                  title={q ? "No matches" : `No ${tab === "food" ? "food deals" : tab === "drinks" ? "drink deals" : "deals"} left for ${dayLabel}`}
+                  body={q ? "Try another search." : "Here's when each bar's next one is."}
+                />
+              )}
+              <QuietList venues={quiet} nextFor={nextFor} title={`Nothing ${day === 0 ? "else on today" : `posted for ${dayLabel}`}`} />
+            </>
           )}
           {tab === "all" && featured.length > 0 && !q && (
             <div className="pt-6">
@@ -214,7 +229,7 @@ export function HomeScreen() {
   );
 }
 
-function VenueDealsCard({ deals, tab, dayLabel }: { deals: VenueDeals; tab: Tab; dayLabel: string }) {
+function VenueDealsCard({ deals, tab }: { deals: VenueDeals; tab: Tab }) {
   const { view, happyHours, specials } = deals;
   const { venue } = view;
   const shown = tab === "all" ? specials.slice(0, 4) : specials.slice(0, 6);
@@ -261,16 +276,33 @@ function VenueDealsCard({ deals, tab, dayLabel }: { deals: VenueDeals; tab: Tab;
         </div>
       ))}
 
-      {happyHours.length === 0 && specials.length === 0 && (
-        <p className="mt-3 rounded-xl border border-dashed border-line px-3 py-2.5 text-sm text-muted">
-          No {tab === "food" ? "food deals" : tab === "drinks" ? "drink deals or happy hour" : "deals"} posted for {dayLabel}.{" "}
-          <Link href={`/bars/${venue.slug}`} className="font-semibold text-accent">See the bar →</Link>
-        </p>
-      )}
       {shown.length > 0 && <ul className="mt-1 divide-y divide-line">{shown.map((s) => <SpecialRow key={s.special.id} view={s} showVenue={false} />)}</ul>}
       {specials.length > shown.length && (
         <Link href={`/bars/${venue.slug}`} className="mt-1 block text-sm font-semibold text-accent">+{specials.length - shown.length} more deals →</Link>
       )}
     </Card>
+  );
+}
+
+function QuietList({ venues, nextFor, title }: { venues: VenueView[]; nextFor: (v: VenueView) => { text: string; hint?: boolean }; title: string }) {
+  if (!venues.length) return null;
+  return (
+    <div className="pt-4">
+      <p className="mb-2 text-sm font-semibold text-muted">{title}</p>
+      <Card className="divide-y divide-line">
+        {venues.map((v) => {
+          const next = nextFor(v);
+          return (
+            <Link key={v.venue.id} href={`/bars/${v.venue.slug}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-2">
+              <span className="min-w-0">
+                <span className="font-semibold">{v.venue.name}</span>
+                <span className={cx("block text-sm", next.text.startsWith("Next") ? "text-ink" : "text-muted")}>{next.text}{next.hint ? " See the bar →" : ""}</span>
+              </span>
+              <OpenBadge status={v.open} />
+            </Link>
+          );
+        })}
+      </Card>
+    </div>
   );
 }
