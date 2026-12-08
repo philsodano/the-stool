@@ -98,6 +98,10 @@ export const sources: DataSource[] = [
   { id: "src-delawarelive-hamiltons", kind: "news", label: "Delaware LIVE: Hamilton's on Main (102 E. Main St.)", url: "https://delawarelive.com/?p=178922", checkedAt: CHECKED, publishedAt: "2022-03-16" },
   { id: "src-green-mansion-mq", kind: "listing", label: "MapQuest: The Green Mansion", url: "https://phoenix.aws.mapquest.com/us/delaware/the-green-mansion-440900850", checkedAt: CHECKED },
 
+  // Ali Baba Mid Eastern Restaurant (hookah lounge)
+  { id: "src-ab-site", kind: "official_site", label: "Ali Baba Mid Eastern Restaurant: official site", url: "https://alibabade.com", checkedAt: "2026-12-08" },
+  { id: "src-ab-unearth", kind: "news", label: "Unearth the Voyage: This Newark restaurant has been serving beloved Middle Eastern dishes for more than 20 years", url: "https://unearththevoyage.com/newark-restaurant-beloved-middle-eastern-dishes-20-years/", checkedAt: "2026-12-08", publishedAt: "2026-08-05" },
+  { id: "src-ab-zabihah", kind: "listing", label: "Zabihah: Ali Baba, Newark DE", url: "https://www.zabihah.com/restaurants/c9e920d5-7767-11ef-95ae-6045bdeb9f57/ali-baba-newark-de", checkedAt: "2026-12-08" },
   // The Green Mansion (lounge at Hyatt Place Newark / Main Street)
   { id: "src-hyatt-dining", kind: "official_site", label: "Hyatt Place Newark / Main Street: Dining (The Green Mansion bar hours)", url: "https://www.hyatt.com/hyatt-place/en-US/ilgzn-hyatt-place-newark-main-street/dining", checkedAt: "2026-12-08" },
   { id: "src-hyatt-faqs", kind: "official_site", label: "Hyatt Place Newark / Main Street: FAQs", url: "https://www.hyatt.com/hyatt-place/en-US/ilgzn-hyatt-place-newark-main-street/faqs", checkedAt: "2026-12-08" },
@@ -432,6 +436,37 @@ export const establishments: Establishment[] = [
     },
     lastVerifiedAt: "2026-12-08",
     sourceIds: ["src-hyatt-dining", "src-hyatt-faqs", "src-dbn-hyatt-opens", "src-census-geocoder"],
+  },
+  {
+    ...base,
+    id: "est-ali-baba",
+    rank: 12,
+    slug: "ali-baba",
+    name: "Ali Baba Mid Eastern Restaurant",
+    address: "175 E Main St, Newark, DE 19711",
+    lat: 39.683519583354,
+    lng: -75.746146105274,
+    phone: "(302) 738-1111",
+    website: "https://alibabade.com",
+    socials: {},
+    description:
+      "Middle Eastern restaurant on Main Street for more than 20 years, with a covered outdoor hookah lounge (50+ flavors) separate from the dining room. Serves alcohol per a halal-dining listing and the restaurant's own site, which mentions Lebanese wine. No happy hour, drink prices or hookah prices are posted.",
+    atmosphere: ["Hookah lounge", "Middle Eastern", "Covered patio", "Late night"],
+    categories: ["restaurant"],
+    features: { outdoorSeating: true, sportsBar: false, liveMusic: null, coverCharge: null },
+    entryPolicy: noEntryPolicy(["src-ab-unearth"]),
+    hours: {
+      windows: [
+        { day: 2, open: "16:00", close: "23:00" },
+        { day: 3, open: "16:00", close: "23:00" },
+        { day: 4, open: "16:00", close: "23:00" },
+        { day: 5, open: "16:00", close: "00:00" },
+        { day: 6, open: "16:00", close: "00:00" },
+      ],
+      meta: { ...meta(["src-ab-unearth", "src-ab-zabihah"], "conflicting"), verifiedAt: "2026-12-08", note: "Hours from an August 2026 article (Tue–Sat from 4 PM, closed Sun–Mon). A halal-dining listing says daily 11 AM–10 PM. The restaurant's site doesn't post hours." },
+    },
+    lastVerifiedAt: "2026-12-08",
+    sourceIds: ["src-ab-site", "src-ab-unearth", "src-ab-zabihah", "src-census-geocoder"],
   },
   {
     ...base,
@@ -1081,6 +1116,7 @@ export const researchLog: TownDataset["researchLog"] = [
   { name: "322 BBQ, Hill Donut Co. & Pancake House", address: "115 E Main St", decision: "excluded_closed", reason: "OpenTable marks it permanently closed.", sourceIds: ["src-322-opentable"], checkedAt: CHECKED },
   { name: "Catherine Rooney's / Hamilton's on Main", address: "102 E Main St", decision: "excluded_closed", reason: "Hamilton's (which replaced Catherine Rooney's) is listed among Main Street departures in Aug 2024. Current tenant not confirmed.", sourceIds: ["src-delawarelive-hamiltons", "src-np-coming-soon-2024"], checkedAt: CHECKED },
   { name: "Stone Balloon Ale House", address: "115 E Main St", decision: "excluded_closed", reason: "Listed among recent Main Street departures in Aug 2024.", sourceIds: ["src-np-coming-soon-2024"], checkedAt: CHECKED },
+  { name: "Ali Baba Mid Eastern Restaurant", address: "175 E Main St", decision: "listed", reason: "Added 2026-12-08 at Phil's request. Middle Eastern restaurant with a covered outdoor hookah lounge. Alcohol served per Zabihah and the official site (Lebanese wine). Hours conflict between sources; marked conflicting.", sourceIds: ["src-ab-site", "src-ab-unearth", "src-ab-zabihah"], checkedAt: "2026-12-08" },
   { name: "The Green Mansion", address: "94 E Main St", decision: "listed", reason: "Re-checked 2026-12-08: it is the bar/lounge of Hyatt Place Newark / Main Street, with bar hours on Hyatt's official dining page. Listed as The Green Mansion at Hyatt Place.", sourceIds: ["src-hyatt-dining", "src-restaurantji-bars", "src-green-mansion-mq"], checkedAt: "2026-12-08" },
   { name: "Bab's Hot Chicken", address: "174 E Main St", decision: "excluded_no_alcohol_confirmed", reason: "Opened Aug 2024. Coverage does not confirm alcohol service at the Newark location.", sourceIds: ["src-babs-chesco"], checkedAt: CHECKED },
   { name: "The Greene Turtle", address: "211 S Main St", decision: "out_of_coverage", reason: "Sports bar on South Main Street, outside the launch coverage area (East/West Main). Candidate for phase 2.", sourceIds: ["src-greene-turtle-ot"], checkedAt: CHECKED },

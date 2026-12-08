@@ -30,13 +30,6 @@ import { SaveButton } from "@/components/save-button";
 import { Badge, ButtonLink, Card, Chip, EmptyState, SectionHeader, cx } from "@/components/ui";
 
 type Tab = "all" | "drinks" | "food" | "events" | "favorites";
-const TABS: { key: Tab; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "drinks", label: "Drinks" },
-  { key: "food", label: "Food" },
-  { key: "events", label: "Events" },
-  { key: "favorites", label: "Favorites" },
-];
 const DRINK_TYPES: DealType[] = ["beer", "spirits", "non_alcoholic"];
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -76,7 +69,8 @@ const stillOn = (s: AnyStatus) => NOW.has(s.timing) || LATER.has(s.timing) || s.
 export function HomeScreen() {
   const { data, now } = useTown();
   const favorites = userStore.useStore((u) => u.favorites);
-  const [tab, setTab] = useState<Tab>("all");
+  // Home is the "All" view. Drinks/food live on Specials, events on Events, favorites on Profile.
+  const tab = "all" as Tab;
   const [query, setQuery] = useState("");
   const week = weekFrom(now);
   const [day, setDay] = useState(0);
@@ -180,19 +174,6 @@ export function HomeScreen() {
       </section>
 
       <div className="sticky top-14 z-20 -mx-4 space-y-2 border-b border-line bg-bg/95 px-4 pt-1 pb-3 backdrop-blur">
-        <div className="grid grid-cols-5 gap-1 rounded-2xl bg-surface p-1 ring-1 ring-line" role="tablist" aria-label="What are you looking for?">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              role="tab"
-              aria-selected={tab === t.key}
-              onClick={() => setTab(t.key)}
-              className={cx("h-10 rounded-xl px-1 text-[13px] leading-tight font-semibold transition-colors", tab === t.key ? "bg-brand text-brand-ink" : "text-ink hover:bg-surface-2")}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
         <div className="scrollbar-none flex gap-1.5 overflow-x-auto" role="tablist" aria-label="Day">
           {week.map((w, i) => (
             <Chip key={w.date} role="tab" aria-selected={i === day} active={i === day} className="h-8 px-3 text-xs" onClick={() => setDay(i)}>{w.label}</Chip>
