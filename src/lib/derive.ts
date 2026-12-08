@@ -143,6 +143,10 @@ export function venueViews(d: TownDataset, now: ZonedNow, userLocation?: { lat: 
   });
 }
 
+/** The top-ranked bars always open every Home segment, even with nothing posted (shown as "nothing posted"). */
+export const PINNED_RANK_MAX = 4;
+export const isPinned = (e: Pick<Establishment, "rank">) => e.rank !== null && e.rank <= PINNED_RANK_MAX;
+
 /** Default listing order: editorial rank (1 first), unranked after, then name. Never affected by payment. */
 export function compareRank(a: Pick<Establishment, "rank" | "name">, b: Pick<Establishment, "rank" | "name">): number {
   return (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name);

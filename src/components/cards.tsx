@@ -49,7 +49,7 @@ export function SpecialRow({ view, showVenue = true }: { view: SpecialView; show
           <SourceNote meta={special.meta} report={{ establishmentId: venue.id, targetType: "special", targetId: special.id, label: `${special.title} at ${venue.name}` }} />
         </div>
       </div>
-      <div className="flex flex-col items-end gap-2">
+      <div className="flex max-w-[45%] shrink-0 flex-col items-end gap-2 text-right">
         <Price price={special.price} priceText={special.priceText} className="text-lg" />
         <SaveButton list="savedSpecials" id={special.id} establishmentId={venue.id} label={special.title} icon="bookmark" />
       </div>
