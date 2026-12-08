@@ -39,7 +39,7 @@ export function ExploreScreen({ initialView }: { initialView: "list" | "map" }) 
     <div className="space-y-4">
       <header className="flex items-end justify-between gap-3">
         <div>
-          <p className="eyebrow">{data.town.coverageArea} · {data.establishments.length} listed</p>
+          <p className="eyebrow">{data.town.coverageArea} · {venues.length === all.length ? `${all.length} listed` : `${venues.length} of ${all.length}`}</p>
           <h1 className="font-display text-4xl font-semibold">Explore</h1>
         </div>
         <div className="flex rounded-full border border-line bg-surface p-1" role="tablist" aria-label="View">

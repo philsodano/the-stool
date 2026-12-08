@@ -5,7 +5,7 @@ import { DemoNotice } from "@/components/demo-notice";
 export default function BusinessLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh">
-      <header className="border-b border-line bg-forest-deep text-cream">
+      <header className="border-b border-line bg-forest-deep text-cream print:hidden">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
           <Link href="/business" className="flex items-center gap-2">
             <Wordmark size="sm" />
@@ -17,7 +17,7 @@ export default function BusinessLayout({ children }: { children: React.ReactNode
           </nav>
         </div>
       </header>
-      <DemoNotice area="business" />
+      <div className="print:hidden"><DemoNotice area="business" /></div>
       <main id="main" className="mx-auto max-w-5xl px-4 py-6 pb-24">{children}</main>
     </div>
   );

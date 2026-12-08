@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { useTown } from "@/lib/client/data-context";
 import { track } from "@/lib/client/actions";
+import { useLastTab } from "@/lib/client/last-tab";
 import { eventOccurrences, happyHourViews, specialViews, venueViews, isOnDay } from "@/lib/derive";
 import { hoursForDate, openStatus } from "@/lib/engine/engine";
 import { addDays, DAY_NAMES, formatDateShort, formatDays, formatMinutes, weekdayOf } from "@/lib/engine/time";
@@ -21,6 +22,7 @@ const tri = (v: boolean | null, yes: string, no: string) => (v === null ? "Not p
 export function BarScreen({ slug }: { slug: string }) {
   const { data, now } = useTown();
   const venue = data.establishments.find((e) => e.slug === slug);
+  const back = useLastTab();
   useEffect(() => {
     if (venue) track(venue.id, "profile_view");
   }, [venue?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -55,7 +57,7 @@ export function BarScreen({ slug }: { slug: string }) {
   return (
     <article className="space-y-8">
       <header className="space-y-4">
-        <Link href="/explore" className="text-sm font-semibold text-muted hover:text-ink">← Explore</Link>
+        <Link href={back.href} className="text-sm font-semibold text-muted hover:text-ink">← {back.label}</Link>
         <div className="flex items-start gap-4">
           {venue.logoUrl ? <img src={venue.logoUrl} alt="" className="h-20 w-20 rounded-2xl object-cover" /> : <VenueMonogram name={venue.name} className="h-20 w-20 shrink-0" />}
           <div className="min-w-0 flex-1">

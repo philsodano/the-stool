@@ -127,7 +127,7 @@ function Notifications() {
         ))}
       </div>
       <p className="mt-3 text-xs text-muted">
-        In-app alerts work now. Phone push alerts need the server push setup (not configured in this build).
+        Alerts show up here in the app. Phone notifications are coming soon.
         {perm === "default" && (
           <> <button className="font-semibold text-accent underline" onClick={async () => setPerm(await Notification.requestPermission())}>Allow browser notifications</button></>
         )}
@@ -154,7 +154,7 @@ function Account() {
     return (
       <Card className="p-4 text-sm">
         <p className="font-semibold">Accounts</p>
-        <p className="mt-1 text-muted">Optional sign-in (email link) turns on when this deployment is connected to Supabase. Until then everything you save stays on this device.</p>
+        <p className="mt-1 text-muted">Accounts are coming soon. For now, everything you save stays on this device.</p>
       </Card>
     );
   if (user)

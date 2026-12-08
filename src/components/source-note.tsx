@@ -17,23 +17,38 @@ const KIND_LABEL: Record<string, string> = {
   news: "News",
 };
 
-/** "Verified Dec 7 · 2 sources" with expandable provenance, notes and a report link. */
+/** "Checked Dec 7 · source from Nov 2" with expandable provenance, notes and a report link. */
 export function SourceNote({ meta, report, className }: { meta: VerificationMeta; report?: ReportTarget; className?: string }) {
   const { data, now } = useTown();
   const [open, setOpen] = useState(false);
   const sources = meta.sourceIds.map((id) => data.sources.find((s) => s.id === id)).filter(Boolean);
   const age = staleness(meta.verifiedAt, now.date);
+  // The oldest dated copy behind this item: when a page copy or post predates our check, say so.
+  const sourceDate = sources
+    .map((x) => x!.snapshotAt ?? x!.publishedAt ?? null)
+    .filter((d): d is string => !!d && d < meta.verifiedAt)
+    .sort()[0];
   return (
     <div className={cx("text-xs text-muted", className)}>
       <button type="button" onClick={() => setOpen((o) => !o)} className="inline-flex items-center gap-1 underline-offset-2 hover:underline" aria-expanded={open}>
         <span className={cx(age.level === "stale" && "text-warn")}>
-          Verified {formatDateShort(meta.verifiedAt)}
+          {sources.length === 0 ? "Posted by the bar" : "Checked"} {formatDateShort(meta.verifiedAt)}
           {age.level === "stale" ? ` (${age.days} days ago)` : ""}
         </span>
-        <span aria-hidden>·</span>
-        <span>
-          {sources.length || "No"} source{sources.length === 1 ? "" : "s"}
-        </span>
+        {sourceDate && (
+          <>
+            <span aria-hidden>·</span>
+            <span>source from {formatDateShort(sourceDate)}</span>
+          </>
+        )}
+        {!sourceDate && sources.length > 0 && (
+          <>
+            <span aria-hidden>·</span>
+            <span>
+              {sources.length} source{sources.length === 1 ? "" : "s"}
+            </span>
+          </>
+        )}
         <span aria-hidden>{open ? "▴" : "▾"}</span>
       </button>
       {open && (

@@ -173,6 +173,7 @@ export function mapTownRows(raw: RawTownRows): TownDataset {
     title: h.title,
     schedule: { kind: "recurring", days: days(h.days), start: hhmm(h.start_time), end: hhmm(h.end_time) },
     ...(h.notes ? { notes: h.notes } : {}),
+    ...(h.menu_only ? { menuOnly: true } : {}),
     meta: metaOf(h),
   }));
 

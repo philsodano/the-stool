@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useTown } from "@/lib/client/data-context";
 import { userStore } from "@/lib/client/user-store";
 import { formatMinutes, DAY_NAMES } from "@/lib/engine/time";
+import { useLastTab } from "@/lib/client/last-tab";
 import { Wordmark } from "./brand";
 import { Button, cx } from "./ui";
 
@@ -17,12 +18,12 @@ const NAV = [
 ];
 
 export function BottomNav() {
-  const path = usePathname();
+  const tab = useLastTab().href;
   return (
     <nav aria-label="Primary" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur md:hidden">
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {NAV.map((n) => {
-          const active = n.href === "/" ? path === "/" : path.startsWith(n.href) || (n.href === "/explore" && path.startsWith("/bars"));
+          const active = n.href === tab;
           return (
             <li key={n.href}>
               <Link href={n.href} aria-current={active ? "page" : undefined} className={cx("flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold", active ? "text-ink" : "text-muted")}>
@@ -41,7 +42,7 @@ export function BottomNav() {
 
 export function TopBar() {
   const { data, towns, now, timeTravel } = useTown();
-  const path = usePathname();
+  const tab = useLastTab().href;
   const router = useRouter();
   const [picker, setPicker] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -73,7 +74,7 @@ export function TopBar() {
         </Link>
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           {NAV.map((n) => {
-            const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
+            const active = n.href === tab;
             return (
               <Link key={n.href} href={n.href} className={cx("rounded-full px-3 py-1.5 text-sm font-semibold", active ? "bg-surface-2 text-ink" : "text-muted hover:text-ink")}>
                 {n.label}

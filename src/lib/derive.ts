@@ -79,14 +79,32 @@ export function happyHourViews(d: TownDataset, now: ZonedNow, date: ISODate = no
 export function specialViews(d: TownDataset, now: ZonedNow, date: ISODate = now.date): SpecialView[] {
   const venues = venueMap(d);
   const hhs = new Map(d.happyHours.map((h) => [h.id, h]));
-  return d.specials
+  const list = d.specials
     .map((special) => {
       const venue = venues.get(special.establishmentId);
       if (!venue) return null;
       return { special, venue, happyHour: special.happyHourId ? hhs.get(special.happyHourId) : undefined, status: statusFor(special.schedule, venue, date, now, special) };
     })
     .filter((x): x is SpecialView => !!x);
+  // A day-specific deal replaces the same item's every-day price on that day
+  // (e.g. "$2 Tuesday: Slaters" hides "Slaters $4 daily" on Tuesdays).
+  const everyDay = (x: SpecialView) => x.special.schedule.kind === "recurring" && x.special.schedule.days.length === 7;
+  return list.filter(
+    (x) =>
+      !(everyDay(x) && isOnDay(x.status)) ||
+      !list.some((o) => o !== x && o.venue.id === x.venue.id && !everyDay(o) && isOnDay(o.status) && o.special.title.toLowerCase().includes(x.special.title.toLowerCase())),
+  );
 }
+
+/** A real deal (not an item from a happy-hour menu whose discounts aren't stated). */
+export const isDeal = (s: SpecialView) => !s.happyHour?.menuOnly;
+
+/** Statuses that mean "nothing left to do here today". */
+export const DONE_TIMINGS = new Set(["ended", "expired", "unavailable", "not_on_day", "not_today", "unscheduled"]);
+export const isLeft = (s: AnyStatus) => !DONE_TIMINGS.has(s.timing);
+
+/** Default length assumed for an event with a start but no posted end. */
+export const OPEN_ENDED_EVENT_MINUTES = 180;
 
 export const isOnDay = (s: AnyStatus) => !["not_today", "not_on_day", "expired", "unscheduled"].includes(s.timing);
 
@@ -98,9 +116,18 @@ export function eventOccurrences(d: TownDataset, now: ZonedNow, from: ISODate, t
     const venue = venues.get(event.establishmentId);
     if (!venue) continue;
     for (let day = from; day <= to; day = addDays(day, 1)) {
-      const occ = occurrenceOn(event.schedule, day, venue);
+      // Events with no posted end are NOT stretched to closing time; they count as on for a few hours after start.
+      const openEnded = event.schedule.start !== null && event.schedule.end === null && !(event.schedule.kind === "recurring" && event.schedule.allDay);
+      const occ = occurrenceOn(event.schedule, day, openEnded ? undefined : venue);
       if (!occ) continue;
-      const status = day === now.date ? itemStatus(event.schedule, venue, now, event.meta.confidence) : undefined;
+      let status = day === now.date ? itemStatus(event.schedule, venue, now, event.meta.confidence) : undefined;
+      if (status && openEnded && !["unavailable", "expired"].includes(status.timing) && occ.start !== null) {
+        const since = now.minutes - occ.start;
+        status =
+          since < 0
+            ? { timing: -since <= 60 ? "starts_soon" : "upcoming", occurrence: occ, minutesAway: -since, confidence: event.meta.confidence, live: false }
+            : { timing: since < OPEN_ENDED_EVENT_MINUTES ? "active" : "ended", occurrence: occ, confidence: event.meta.confidence, live: false };
+      }
       if (status && (status.timing === "unavailable" || status.timing === "expired")) continue;
       out.push({ event, venue, occurrence: occ, status });
     }
@@ -124,7 +151,7 @@ export function venueViews(d: TownDataset, now: ZonedNow, userLocation?: { lat: 
   const tonight = eventOccurrences(d, now, now.date, now.date);
   const specials = specialViews(d, now);
   return [...d.establishments].sort(compareRank).map((venue) => {
-    const mine = hh.filter((h) => h.venue.id === venue.id);
+    const mine = hh.filter((h) => h.venue.id === venue.id && !h.happyHour.menuOnly);
     const live = mine.find((h) => h.status.timing === "active" && h.status.live) ?? null;
     const maybe = live ? null : (mine.find((h) => h.status.timing === "active") ?? null);
     const soon = mine.find((h) => h.status.timing === "starts_soon") ?? null;
@@ -137,10 +164,33 @@ export function venueViews(d: TownDataset, now: ZonedNow, userLocation?: { lat: 
       happyHourSoon: soon,
       liveMusicTonight: evs.some((e) => LIVE_MUSIC_KINDS.includes(e.event.kind)),
       eventsTonight: evs,
-      specialsToday: specials.filter((s) => s.venue.id === venue.id && isOnDay(s.status)).length,
+      specialsToday: specials.filter((s) => s.venue.id === venue.id && isDeal(s) && isLeft(s.status)).length,
       distanceMiles: userLocation ? haversineMiles(userLocation, venue) : null,
     };
   });
+}
+
+// Search: every word must match (in any order). Common drink words match their menu wording.
+const SYNONYMS: Record<string, string[]> = {
+  beer: ["beer", "draft", "drafts", "pint", "pints", "lager", "ipa", "pounder", "pounders", "bud", "miller", "coors", "yuengling", "slaters", "tower", "towers", "craft"],
+  beers: ["beer"],
+  shot: ["shot", "shots", "tequila"],
+  shots: ["shot"],
+  wings: ["wing", "wings"],
+  wing: ["wings"],
+  pizza: ["pizza", "slice", "slices", "pie"],
+  food: ["food", "appetizer", "app", "apps", "nachos", "wings", "pizza", "burger", "tacos", "fries", "plates"],
+  trivia: ["trivia", "quizzo"],
+  quizzo: ["trivia"],
+  music: ["music", "band", "dj", "acoustic", "karaoke", "live"],
+  hh: ["happy hour"],
+};
+const norm = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "");
+export function matchesSearch(haystack: string, query: string): boolean {
+  const words = norm(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const hay = norm(haystack);
+  return words.every((w) => hay.includes(w) || (SYNONYMS[w] ?? []).some((alt) => hay.includes(alt)) || (w.endsWith("s") && hay.includes(w.slice(0, -1))));
 }
 
 /** Default listing order: editorial rank (1 first), unranked after, then name. Never affected by payment. */
@@ -159,7 +209,6 @@ export type FilterKey =
   | "live_music"
   | "outdoor"
   | "sports_bar"
-  | "no_cover"
   | "nearby";
 
 export const FILTERS: { key: FilterKey; label: string }[] = [
@@ -170,7 +219,6 @@ export const FILTERS: { key: FilterKey; label: string }[] = [
   { key: "live_music", label: "Live music" },
   { key: "outdoor", label: "Outdoor seating" },
   { key: "sports_bar", label: "Sports bars" },
-  { key: "no_cover", label: "No cover" },
   { key: "nearby", label: "Within ½ mile" },
 ];
 
@@ -180,11 +228,13 @@ const DEAL_FILTERS: Partial<Record<FilterKey, DealType[]>> = {
 };
 
 export function venueMatches(v: VenueView, filters: Set<FilterKey>, specials: SpecialView[], query = ""): boolean {
-  const q = query.trim().toLowerCase();
-  if (q) {
-    const hay = [v.venue.name, v.venue.description, v.venue.address, ...v.venue.atmosphere].join(" ").toLowerCase();
-    const specialHit = specials.some((s) => s.venue.id === v.venue.id && s.special.title.toLowerCase().includes(q));
-    if (!hay.includes(q) && !specialHit) return false;
+  if (query.trim()) {
+    const hay = [
+      v.venue.name, v.venue.description, v.venue.address, ...v.venue.atmosphere,
+      v.happyHourNow || v.happyHourMaybe ? "happy hour" : "",
+      ...specials.filter((s) => s.venue.id === v.venue.id).map((s) => `${s.special.title} ${s.special.description ?? ""}${s.happyHour ? " happy hour" : ""}`),
+    ].join(" ");
+    if (!matchesSearch(hay, query)) return false;
   }
   for (const f of filters) {
     if (f === "open_now" && v.open.state !== "open") return false;
@@ -192,8 +242,6 @@ export function venueMatches(v: VenueView, filters: Set<FilterKey>, specials: Sp
     if (f === "live_music" && !(v.liveMusicTonight || v.venue.features.liveMusic)) return false;
     if (f === "outdoor" && v.venue.features.outdoorSeating !== true) return false;
     if (f === "sports_bar" && v.venue.features.sportsBar !== true) return false;
-    // "No cover" only matches venues we KNOW don't charge one.
-    if (f === "no_cover" && v.venue.features.coverCharge !== false) return false;
     if (f === "nearby" && !(v.distanceMiles !== null && v.distanceMiles <= 0.5)) return false;
     const deal = DEAL_FILTERS[f];
     if (deal && !specials.some((s) => s.venue.id === v.venue.id && isOnDay(s.status) && s.special.dealTypes.some((t) => deal.includes(t)))) return false;
@@ -202,8 +250,7 @@ export function venueMatches(v: VenueView, filters: Set<FilterKey>, specials: Sp
 }
 
 export function specialMatches(s: SpecialView, filters: Set<FilterKey>, venue: VenueView | undefined, query = ""): boolean {
-  const q = query.trim().toLowerCase();
-  if (q && ![s.special.title, s.special.description ?? "", s.venue.name].join(" ").toLowerCase().includes(q)) return false;
+  if (query.trim() && !matchesSearch([s.special.title, s.special.description ?? "", s.venue.name, s.happyHour ? `happy hour ${s.happyHour.title}` : ""].join(" "), query)) return false;
   const deals = (["food", "beer"] as FilterKey[]).filter((f) => filters.has(f));
   if (deals.length && !deals.some((f) => s.special.dealTypes.some((t) => DEAL_FILTERS[f]!.includes(t)))) return false;
   if (filters.has("happy_hour_now") && s.status.timing !== "active") return false;

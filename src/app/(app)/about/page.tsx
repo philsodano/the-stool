@@ -20,11 +20,13 @@ export default function AboutPage() {
       </ol>
       <h2>What the labels mean</h2>
       <ul>
-        <li><strong>Verified [date]</strong>: the date our team (or the business) last checked this item against its source. Tap it to see the sources.</li>
+        <li><strong>Checked [date]</strong>: the date our team last checked this item against its source. <strong>Source from [date]</strong> appears when the page or post we read is older than that check. Tap it to see the sources. &ldquo;Posted by the bar&rdquo; means a verified owner posted it.</li>
         <li><strong>Unconfirmed</strong>: we only found it in an undated or secondary source, or a time or price is missing.</li>
         <li><strong>Sources disagree</strong>: two sources conflict. We show the most authoritative one and say what the other says.</li>
         <li><strong>Happy hour now / On now</strong>: only shown when the schedule says it&apos;s running <em>and</em> the data is confirmed. Disputed items show &ldquo;Possibly on now · verify&rdquo; instead.</li>
-        <li><strong>Verified business ✓</strong>: an owner or manager proved they run the venue. It can&apos;t be bought.</li>
+        <li><strong>Started [time]</strong>: an event with no posted end time. We stop showing it about three hours after it starts.</li>
+        <li><strong>Happy hour menu</strong>: a menu served during happy hour that doesn&apos;t say which prices are discounted. It isn&apos;t counted as a deal.</li>
+        <li><strong>Verified ✓</strong> (bars only): an owner or manager proved they run the venue. It can&apos;t be bought.</li>
         <li><strong>Sponsored</strong>: a paid placement. It never changes how organic results are ranked.</li>
       </ul>
       <h2>What we never do</h2>

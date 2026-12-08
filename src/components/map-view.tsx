@@ -93,7 +93,7 @@ export function MapView({
           <div style="margin-top:6px;font-size:13px">${esc(v.open.label)}</div>
           ${v.happyHourNow ? `<div style="font-size:13px;font-weight:700;color:#8c6c30">Happy hour now: ${esc(v.happyHourNow.happyHour.title)}</div>` : ""}
           ${!v.happyHourNow && v.happyHourMaybe ? `<div style="font-size:12px;color:#9a6b12">Happy hour may be on (sources disagree)</div>` : ""}
-          ${v.specialsToday ? `<div style="font-size:13px">${v.specialsToday} specials today</div>` : ""}
+          ${v.specialsToday ? `<div style="font-size:13px">${v.specialsToday} deal${v.specialsToday === 1 ? "" : "s"} left today</div>` : ""}
           ${events ? `<div style="font-size:13px;margin-top:4px">Tonight:<ul style="margin:2px 0 0 16px;padding:0">${events}</ul></div>` : ""}
           <div style="margin-top:8px;display:flex;gap:10px;font-size:13px;font-weight:700">
             <a href="/bars/${esc(v.venue.slug)}">View bar</a>

@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useTown } from "@/lib/client/data-context";
 import { useUserLocation } from "@/lib/client/location";
-import { happyHourViews, isOnDay, specialMatches, specialViews, venueMatches, venueViews, weekFrom, type FilterKey, type SpecialView } from "@/lib/derive";
+import { happyHourViews, isOnDay, matchesSearch, specialMatches, specialViews, venueMatches, venueViews, weekFrom, type FilterKey, type SpecialView } from "@/lib/derive";
 import { timingRank } from "@/lib/engine/engine";
 import { DAY_NAMES, formatDateLong } from "@/lib/engine/time";
 import type { SpecialCategory } from "@/lib/types";
@@ -36,14 +36,15 @@ export function SpecialsScreen({ initialDay, initialNow }: { initialDay: number;
         if (filters.has("happy_hour_now") && h.status.timing !== "active") return false;
         const v = venues.get(h.venue.id);
         const q = query.trim().toLowerCase();
-        if (q && !`${h.venue.name} ${h.items.map((i) => i.title).join(" ")}`.toLowerCase().includes(q)) return false;
+        if (q && !matchesSearch(`${h.venue.name} happy hour ${h.happyHour.title} ${h.items.map((i) => i.title).join(" ")}`, q)) return false;
         const dealFilters = (["food", "beer"] as FilterKey[]).filter((f) => filters.has(f));
-        if (dealFilters.length && !h.items.some((i) => specialMatches({ special: i, venue: h.venue, happyHour: h.happyHour, status: h.status }, new Set(dealFilters), undefined))) return false;
+        if (dealFilters.length && (h.happyHour.menuOnly || !h.items.some((i) => specialMatches({ special: i, venue: h.venue, happyHour: h.happyHour, status: h.status }, new Set(dealFilters), undefined)))) return false;
         const venueOnly = new Set([...filters].filter((f) => !["food", "beer", "happy_hour_now"].includes(f)));
         return !v || venueMatches(v, venueOnly, [], "");
-      }),
+      }).sort((a, b) => Number(!!a.happyHour.menuOnly) - Number(!!b.happyHour.menuOnly)),
     [data, now, date, filters, query, venues],
   );
+  const hhDeals = hh.filter((h) => !h.happyHour.menuOnly).length;
   const specials = useMemo(
     () =>
       specialViews(data, now, date)
@@ -75,7 +76,7 @@ export function SpecialsScreen({ initialDay, initialNow }: { initialDay: number;
       </div>
 
       <section aria-labelledby="hh-title">
-        <SectionHeader id="hh-title" title={`Happy hours${isToday ? "" : ` · ${DAY_NAMES[week[day].weekday]}`}`} eyebrow={`${hh.length} listed`} />
+        <SectionHeader id="hh-title" title={`Happy hours${isToday ? "" : ` · ${DAY_NAMES[week[day].weekday]}`}`} eyebrow={`${hhDeals} with deals${hh.length > hhDeals ? ` · ${hh.length - hhDeals} menu only` : ""}`} />
         {hh.length ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{hh.map((h) => <HappyHourCard key={h.happyHour.id} view={h} />)}</div>
         ) : (

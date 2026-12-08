@@ -74,7 +74,7 @@ on conflict (external_key) do nothing;`,
   }
   for (const h of d.happyHours) {
     out.push(
-      `insert into public.happy_hours (external_key, establishment_id, title, days, start_time, end_time, notes, confidence, confidence_note, source_ids, verified_at) values (${q(h.id)}, ${estId(h.establishmentId)}, ${q(h.title)}, ${arr(h.schedule.days, "smallint")}, ${q(h.schedule.start)}, ${q(h.schedule.end)}, ${q(h.notes ?? null)}, ${q(h.meta.confidence)}, ${q(h.meta.note ?? null)}, ${srcIds(h.meta.sourceIds)}, ${q(h.meta.verifiedAt)}) on conflict (external_key) do nothing;`,
+      `insert into public.happy_hours (external_key, establishment_id, title, days, start_time, end_time, notes, menu_only, confidence, confidence_note, source_ids, verified_at) values (${q(h.id)}, ${estId(h.establishmentId)}, ${q(h.title)}, ${arr(h.schedule.days, "smallint")}, ${q(h.schedule.start)}, ${q(h.schedule.end)}, ${q(h.notes ?? null)}, ${q(!!h.menuOnly)}, ${q(h.meta.confidence)}, ${q(h.meta.note ?? null)}, ${srcIds(h.meta.sourceIds)}, ${q(h.meta.verifiedAt)}) on conflict (external_key) do nothing;`,
     );
   }
   for (const s of d.specials) {

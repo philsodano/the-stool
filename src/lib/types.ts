@@ -198,6 +198,8 @@ export interface HappyHour {
   title: string;
   schedule: Extract<Schedule, { kind: "recurring" }>;
   notes?: string;
+  /** A menu served during happy hour whose discounts aren't stated. Shown as a menu, never counted as a deal. */
+  menuOnly?: boolean;
   meta: VerificationMeta;
 }
 

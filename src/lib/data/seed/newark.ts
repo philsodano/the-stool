@@ -507,7 +507,7 @@ export const establishments: Establishment[] = [
       "Nashville honky-tonk style restaurant and bar that opened in August 2025 in the former 2SPizza and Arena's Deli & Bar space. The Newark Post reported live country music on weekends at opening.",
     atmosphere: ["Honky tonk", "Country music", "Southern food"],
     categories: ["bar", "restaurant"],
-    features: { outdoorSeating: null, sportsBar: null, liveMusic: null, coverCharge: null },
+    features: { outdoorSeating: null, sportsBar: null, liveMusic: true, coverCharge: null },
     entryPolicy: noEntryPolicy(["src-fb-newarkpost"]),
     hours: {
       windows: [
@@ -542,7 +542,6 @@ export const happyHours: HappyHour[] = [
     establishmentId: "est-grotto-pizza",
     title: "Happy Hour",
     schedule: { kind: "recurring", days: [1, 2, 3, 4, 5], start: "16:00", end: "21:00" },
-    notes: "Items and prices are on a linked details page that was not captured.",
     meta: meta(["src-gp-newark"]),
   },
   {
@@ -550,7 +549,6 @@ export const happyHours: HappyHour[] = [
     establishmentId: "est-grotto-pizza",
     title: "Reverse Happy Hour",
     schedule: { kind: "recurring", days: [0, 1, 2, 3], start: "22:00", end: "01:00" },
-    notes: "Items and prices not listed on the location page.",
     meta: meta(["src-gp-newark"]),
   },
   {
@@ -565,7 +563,8 @@ export const happyHours: HappyHour[] = [
     establishmentId: "est-rockwells",
     title: "Happy Hour Bar Menu",
     schedule: { kind: "recurring", days: [1, 2, 3, 4, 5], start: "15:00", end: "18:00" },
-    notes: "Bar menu served 3–6 PM. The menu lists prices but does not say which, if any, are discounted.",
+    notes: "Bar menu served 3–6 PM. Prices shown are menu prices; the menu doesn't say which are discounted.",
+    menuOnly: true,
     meta: meta(["src-rw-location", "src-rw-menus"]),
   },
   {
@@ -573,7 +572,6 @@ export const happyHours: HappyHour[] = [
     establishmentId: "est-home-grown",
     title: "Happy Hour",
     schedule: { kind: "recurring", days: [1, 2, 3, 4, 5], start: "16:00", end: "18:00" },
-    notes: "The happy hour menu is hosted on OpenTable and was not captured, so no prices are listed here.",
     meta: meta(["src-hg-location"]),
   },
   {
@@ -588,7 +586,6 @@ export const happyHours: HappyHour[] = [
     establishmentId: "est-grain",
     title: "Happy Hour",
     schedule: { kind: "recurring", days: [1, 2, 3, 4, 5], start: "15:00", end: "18:00" },
-    notes: "Deals are posted as an image on Grain's site, so items and prices are not listed here.",
     meta: meta(["src-gr-newark"]),
   },
 ];
@@ -739,7 +736,7 @@ export const specials: Special[] = [
     dealTypes: ["food"],
     price: null,
     priceText: null,
-    restrictions: "Dine-in only. Items and prices not listed on the location page.",
+    restrictions: "Dine-in only. Items and prices not listed.",
     schedule: { kind: "recurring", days: [1, 2, 3, 4, 5], start: "11:00", end: "15:00" },
     meta: meta(["src-gp-newark"]),
   }),
@@ -842,7 +839,7 @@ export const specials: Special[] = [
       ["kk-hh-drafts", "Select drafts", "$1 off", ["beer"]],
       ["kk-hh-titos-jack", "Tito's and Jack's family mixed drinks", "$1 off", ["spirits"]],
       ["kk-hh-western-son", "Western Son mixed drinks", "$2 off", ["spirits"]],
-      ["kk-hh-teremana", "Teremana Tequila shots", "$6 off (as written)", ["spirits"]],
+      ["kk-hh-teremana", "Teremana Tequila shots", "$6 off", ["spirits"]],
     ] as const
   ).map(([id, title, priceText, types]) =>
     sp({

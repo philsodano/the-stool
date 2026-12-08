@@ -20,6 +20,7 @@ export default function BusinessLanding() {
         <div className="mt-6 flex flex-wrap gap-2">
           <ButtonLink href="/business/onboarding" variant="gold" size="lg">Claim your bar, free</ButtonLink>
           <ButtonLink href="/business/dashboard" variant="secondary" size="lg">Go to dashboard</ButtonLink>
+          <ButtonLink href="/business/pitch" variant="secondary" size="lg">Printable one-pager</ButtonLink>
         </div>
       </section>
       <section>

@@ -73,6 +73,7 @@ export function HappyHourCard({ view, compact = false }: { view: HappyHourView; 
         </div>
         <TimingBadge status={status} kind="happy_hour" />
       </div>
+      {happyHour.menuOnly && <p className="mt-1"><Badge tone="neutral">Happy hour menu · discounts not stated</Badge></p>}
       {status.timing === "active" && "minutesAway" in status && status.minutesAway != null && (
         <p className="mt-1 text-sm font-semibold text-live">Ends {occ?.end != null ? formatMinutes(occ.end) : "at close"} · {status.minutesAway} min left</p>
       )}
@@ -91,8 +92,8 @@ export function HappyHourCard({ view, compact = false }: { view: HappyHourView; 
           ))}
         </ul>
       )}
-      {!compact && items.length === 0 && <p className="mt-2 text-sm text-muted">{happyHour.notes ?? "Items and prices not posted."}</p>}
-      {compact && items.length > 0 && <p className="mt-2 text-sm text-muted">{items.length} deals{items.some((i) => i.price !== null) ? ` from $${Math.min(...items.filter((i) => i.price !== null).map((i) => i.price!))}` : ""}</p>}
+      {!compact && items.length === 0 && <PricesNotListed meta={happyHour.meta} className="mt-2" />}
+      {compact && items.length > 0 && <p className="mt-2 text-sm text-muted">{items.length} {happyHour.menuOnly ? "menu item" : "deal"}{items.length === 1 ? "" : "s"}{items.some((i) => i.price !== null) ? ` from $${Math.min(...items.filter((i) => i.price !== null).map((i) => i.price!))}` : ""}</p>}
       <SourceNote className="mt-auto pt-3" meta={happyHour.meta} report={{ establishmentId: venue.id, targetType: "happy_hour", targetId: happyHour.id, label: `${happyHour.title} at ${venue.name}` }} />
     </Card>
   );
@@ -127,7 +128,7 @@ export function VenueCard({ view }: { view: VenueView }) {
         </div>
         <p className="mt-1.5 text-xs text-muted">
           {open.label}
-          {view.specialsToday > 0 ? ` · ${view.specialsToday} specials today` : ""}
+          {view.specialsToday > 0 ? ` · ${view.specialsToday} deal${view.specialsToday === 1 ? "" : "s"} left today` : ""}
         </p>
         <VenueTraits venue={venue} className="mt-2" />
       </div>
@@ -177,7 +178,7 @@ const EVENT_LABEL: Record<string, string> = {
   special: "Special event",
 };
 
-export function EventRow({ view, showDate = false }: { view: EventOccurrenceView; showDate?: boolean }) {
+export function EventRow({ view, showDate = false, showVenue = true }: { view: EventOccurrenceView; showDate?: boolean; showVenue?: boolean }) {
   const { event, venue, occurrence, status } = view;
   const { now } = useTown();
   return (
@@ -192,11 +193,13 @@ export function EventRow({ view, showDate = false }: { view: EventOccurrenceView
           <p className="font-semibold">{event.title}</p>
           {showDate && <Badge tone="neutral">{EVENT_LABEL[event.kind]}</Badge>}
           <ConfidenceBadge confidence={event.meta.confidence} />
-          {status && status.timing === "active" && status.live && <Badge tone="gold" dot>Happening now</Badge>}
+          {status && status.timing === "active" && <TimingBadge status={status} kind="event" />}
         </div>
-        <Link href={`/bars/${venue.slug}`} className="text-sm text-muted hover:underline">
-          {venue.name}
-        </Link>
+        {showVenue && (
+          <Link href={`/bars/${venue.slug}`} className="text-sm text-muted hover:underline">
+            {venue.name}
+          </Link>
+        )}
         {event.performer && <p className="text-sm">{event.performer}</p>}
         {event.description && <p className="text-sm text-muted">{event.description}</p>}
         <p className="mt-0.5 text-xs text-muted">
@@ -207,5 +210,22 @@ export function EventRow({ view, showDate = false }: { view: EventOccurrenceView
       </div>
       <SaveButton list="savedEvents" id={`${event.id}@${occurrence.date}`} establishmentId={venue.id} label={event.title} icon="bookmark" />
     </li>
+  );
+}
+
+/** "Prices not listed · See menu ↗", linking to the item's first source. */
+export function PricesNotListed({ meta, className }: { meta: { sourceIds: string[] }; className?: string }) {
+  const { data } = useTown();
+  const src = meta.sourceIds.map((id) => data.sources.find((x) => x.id === id)).find(Boolean);
+  return (
+    <p className={cx("text-sm text-muted", className)}>
+      Prices not listed
+      {src && (
+        <>
+          {" · "}
+          <a href={src.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline-offset-2 hover:underline">See menu ↗</a>
+        </>
+      )}
+    </p>
   );
 }
