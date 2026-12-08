@@ -65,7 +65,7 @@ export function TopBar() {
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
       {timeTravel && (
         <div className="bg-gold px-4 py-1 text-center text-xs font-semibold text-charcoal">
-          Preview clock: {DAY_NAMES[now.weekday]} {formatMinutes(now.minutes)}. Remove <code>?at=</code> from the URL for live time.
+          Demo clock: showing {DAY_NAMES[now.weekday]} at {formatMinutes(now.minutes)}. Open the link without <code>?at=</code> for live time.
         </div>
       )}
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">

@@ -25,6 +25,9 @@ const Ctx = createContext<DataContextValue | null>(null);
  */
 function parseAt(raw: string | null, timezone: string): ZonedNow | null {
   if (!raw) return null;
+  // "?at=21:00" means today (in the town's time zone) at 9 PM. Handy for demos.
+  const t = /^(\d{2}):(\d{2})$/.exec(raw);
+  if (t) raw = `${zonedNow(timezone).date}T${t[1]}:${t[2]}`;
   const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/.exec(raw);
   if (!m) return null;
   const [y, mo, d] = m[1].split("-").map(Number);
