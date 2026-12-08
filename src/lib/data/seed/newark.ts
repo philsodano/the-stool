@@ -97,6 +97,11 @@ export const sources: DataSource[] = [
   { id: "src-babs-chesco", kind: "news", label: "MyChesCo: Bab's Hot Chicken opens second location in Newark", url: "https://www.mychesco.com/a/news/regional/babs-hot-chicken-opens-second-location-in-newark-delaware", checkedAt: CHECKED },
   { id: "src-delawarelive-hamiltons", kind: "news", label: "Delaware LIVE: Hamilton's on Main (102 E. Main St.)", url: "https://delawarelive.com/?p=178922", checkedAt: CHECKED, publishedAt: "2022-03-16" },
   { id: "src-green-mansion-mq", kind: "listing", label: "MapQuest: The Green Mansion", url: "https://phoenix.aws.mapquest.com/us/delaware/the-green-mansion-440900850", checkedAt: CHECKED },
+
+  // The Green Mansion (lounge at Hyatt Place Newark / Main Street)
+  { id: "src-hyatt-dining", kind: "official_site", label: "Hyatt Place Newark / Main Street: Dining (The Green Mansion bar hours)", url: "https://www.hyatt.com/hyatt-place/en-US/ilgzn-hyatt-place-newark-main-street/dining", checkedAt: "2026-12-08" },
+  { id: "src-hyatt-faqs", kind: "official_site", label: "Hyatt Place Newark / Main Street: FAQs", url: "https://www.hyatt.com/hyatt-place/en-US/ilgzn-hyatt-place-newark-main-street/faqs", checkedAt: "2026-12-08" },
+  { id: "src-dbn-hyatt-opens", kind: "news", label: "Delaware Business Now: Hyatt Place opens on Newark's Main Street", url: "https://delawarebusinessnow.com/2023/05/hyatt-place-opens-on-newarks-main-street/", checkedAt: "2026-12-08" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -387,6 +392,38 @@ export const establishments: Establishment[] = [
       meta: meta(["src-gr-newark"]),
     },
     sourceIds: ["src-gr-newark", "src-gr-visitde", "src-census-geocoder"],
+  },
+  {
+    ...base,
+    id: "est-green-mansion",
+    slug: "the-green-mansion-hyatt-place",
+    name: "The Green Mansion at Hyatt Place",
+    address: "94 E Main St, Newark, DE 19711",
+    lat: 39.683378221688,
+    lng: -75.749607781826,
+    phone: "(302) 266-2000",
+    website: "https://www.hyatt.com/hyatt-place/en-US/ilgzn-hyatt-place-newark-main-street/dining",
+    socials: {},
+    description:
+      "Hotel bar and lounge at Hyatt Place Newark / Main Street, set in the historic Green Mansion building that the hotel incorporated when it opened in 2023. Open evenings, from 2 PM on Saturdays. No happy hour or drink prices are posted. The phone number is the hotel's front desk.",
+    atmosphere: ["Hotel bar", "Lounge", "Historic building"],
+    categories: ["bar"],
+    features: { outdoorSeating: null, sportsBar: null, liveMusic: null, coverCharge: null },
+    entryPolicy: noEntryPolicy(["src-hyatt-dining"]),
+    hours: {
+      windows: [
+        { day: 0, open: "16:00", close: "22:00" },
+        { day: 1, open: "16:00", close: "22:00" },
+        { day: 2, open: "16:00", close: "22:00" },
+        { day: 3, open: "16:00", close: "22:00" },
+        { day: 4, open: "16:00", close: "22:00" },
+        { day: 5, open: "16:00", close: "00:00" },
+        { day: 6, open: "14:00", close: "00:00" },
+      ],
+      meta: { ...{ sourceIds: ["src-hyatt-dining"], verifiedAt: "2026-12-08", confidence: "confirmed" as const }, note: "Bar hours from Hyatt's dining page." },
+    },
+    lastVerifiedAt: "2026-12-08",
+    sourceIds: ["src-hyatt-dining", "src-hyatt-faqs", "src-dbn-hyatt-opens", "src-census-geocoder"],
   },
   {
     ...base,
@@ -1036,7 +1073,7 @@ export const researchLog: TownDataset["researchLog"] = [
   { name: "322 BBQ, Hill Donut Co. & Pancake House", address: "115 E Main St", decision: "excluded_closed", reason: "OpenTable marks it permanently closed.", sourceIds: ["src-322-opentable"], checkedAt: CHECKED },
   { name: "Catherine Rooney's / Hamilton's on Main", address: "102 E Main St", decision: "excluded_closed", reason: "Hamilton's (which replaced Catherine Rooney's) is listed among Main Street departures in Aug 2024. Current tenant not confirmed.", sourceIds: ["src-delawarelive-hamiltons", "src-np-coming-soon-2024"], checkedAt: CHECKED },
   { name: "Stone Balloon Ale House", address: "115 E Main St", decision: "excluded_closed", reason: "Listed among recent Main Street departures in Aug 2024.", sourceIds: ["src-np-coming-soon-2024"], checkedAt: CHECKED },
-  { name: "The Green Mansion", address: "94 E Main St", decision: "pending_verification", reason: "Restaurantji lists it as a bar; MapQuest describes an event venue. No hours or website found.", sourceIds: ["src-restaurantji-bars", "src-green-mansion-mq"], checkedAt: CHECKED },
+  { name: "The Green Mansion", address: "94 E Main St", decision: "listed", reason: "Re-checked 2026-12-08: it is the bar/lounge of Hyatt Place Newark / Main Street, with bar hours on Hyatt's official dining page. Listed as The Green Mansion at Hyatt Place.", sourceIds: ["src-hyatt-dining", "src-restaurantji-bars", "src-green-mansion-mq"], checkedAt: "2026-12-08" },
   { name: "Bab's Hot Chicken", address: "174 E Main St", decision: "excluded_no_alcohol_confirmed", reason: "Opened Aug 2024. Coverage does not confirm alcohol service at the Newark location.", sourceIds: ["src-babs-chesco"], checkedAt: CHECKED },
   { name: "The Greene Turtle", address: "211 S Main St", decision: "out_of_coverage", reason: "Sports bar on South Main Street, outside the launch coverage area (East/West Main). Candidate for phase 2.", sourceIds: ["src-greene-turtle-ot"], checkedAt: CHECKED },
 ];

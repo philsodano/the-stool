@@ -63,7 +63,7 @@ async function main() {
   }
 
   const count = async (sql: string) => Number((await db.query<{ n: number }>(sql)).rows[0].n);
-  check("10 establishments seeded", (await count("select count(*)::int n from establishments")) === 10);
+  check(`establishments seeded (${newarkDataset.establishments.length})`, (await count("select count(*)::int n from establishments")) === newarkDataset.establishments.length);
   check(`specials seeded (${newarkDataset.specials.length})`, (await count("select count(*)::int n from specials")) === newarkDataset.specials.length);
   check("every special has a source", (await count("select count(*)::int n from specials where cardinality(source_ids) = 0")) === 0);
   check("every event has a source", (await count("select count(*)::int n from events where cardinality(source_ids) = 0")) === 0);
@@ -139,7 +139,7 @@ async function main() {
   };
 
   // Anonymous read
-  check("anon can read establishments", (await as(null, () => count("select count(*)::int n from establishments"))) === 10);
+  check("anon can read establishments", (await as(null, () => count("select count(*)::int n from establishments"))) === newarkDataset.establishments.length);
   check("anon cannot read audit log", (await as(null, () => count("select count(*)::int n from audit_log"))) === 0);
   check("anon cannot read profiles", (await as(null, () => count("select count(*)::int n from profiles"))) === 0);
   check("anon can file a report", !(await as(null, () => fails(() => db.exec(`insert into reports (target_type, reason, details) values ('special', 'wrong_price', 'test');`)))));

@@ -16,7 +16,7 @@ Every price, time, venue, and event in the bundled data comes from a cited sourc
 |---|---|
 | Consumer app | Home (happy hours now, today's specials, upcoming, live music tonight, featured, events, day selector, search, 10 filters), Specials (any day of the week), Explore (list + map, sort by what's on, distance, or name), bar profiles (hours table, entry policy, sources, report button), Events (Tonight / Tomorrow / This weekend + month calendar), Profile (favorites, saved specials and events, updates from favorites, theme, town, notification prefs) |
 | Specials engine | Timezone-aware (America/New_York, DST-safe), overnight windows, holiday and temporary exceptions, recurring / one-time / nth-weekday schedules, validity windows. Statuses: active, starts soon, upcoming, ended, expired, unavailable (venue closed). Unconfirmed items are never shown as "live". 34 unit tests |
-| Newark data | 10 Main Street venues, 8 happy hours, 47 specials, 12 events, 41 sources, 17-entry research log of excluded candidates. Checked 2026-12-07 |
+| Newark data | 11 Main Street venues, 8 happy hours, 47 specials, 12 events, 41 sources, 17-entry research log of excluded candidates. Checked 2026-12-07 (Green Mansion 2026-12-08) |
 | Map | Leaflet + OpenStreetMap, venue pins with status, optional "near me" (location stays in the browser), walking directions via Google Maps links |
 | Verified Bar Program | Claim flow (venue → business → license + attestation → review) → admin approval → dashboard unlocks. Free; never affects ranking |
 | Business dashboard | Quick post (template → title → price → time → publish, under a minute on a phone), manage specials and happy hours, events, weekly hours, closures and special hours, announcements, profile, analytics |
