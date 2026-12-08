@@ -192,9 +192,9 @@ export const establishments: Establishment[] = [
     socials: { instagram: "https://www.instagram.com/santafemexicangrill/" },
     description:
       "Mexican grill and bar known for margaritas. Weekday happy hour 3:30 to 6:30 PM with posted prices on drafts, rail drinks and bar food. Weekend brunch.",
-    atmosphere: ["Margaritas", "Mexican", "Brunch"],
+    atmosphere: ["Mexican", "Festive", "Covered patio", "Dog-friendly patio", "Casual", "Brunch"],
     categories: ["restaurant", "bar"],
-    features: { outdoorSeating: null, sportsBar: null, liveMusic: null, coverCharge: null },
+    features: { outdoorSeating: true, sportsBar: null, liveMusic: null, coverCharge: null },
     entryPolicy: noEntryPolicy(["src-sf-newark"]),
     hours: {
       windows: [
@@ -223,9 +223,9 @@ export const establishments: Establishment[] = [
     socials: { instagram: "https://www.instagram.com/rockwells_on_main/" },
     description:
       "American steakhouse that opened in September 2026 in the former Iron Hill Brewery space, from the Martuscelli Restaurant Group (also behind Klondike Kate's). Large bar area, weekday happy hour bar menu, and a $27 \"broke college kid cut\" with a valid college ID.",
-    atmosphere: ["Steakhouse", "Cocktails", "Date night", "Brunch"],
+    atmosphere: ["Steakhouse", "Lively bar", "Patio", "Smart casual", "Date night", "Brunch"],
     categories: ["restaurant", "steakhouse", "bar"],
-    features: { outdoorSeating: null, sportsBar: false, liveMusic: null, coverCharge: null },
+    features: { outdoorSeating: true, sportsBar: false, liveMusic: null, coverCharge: null },
     entryPolicy: noEntryPolicy(["src-rw-location"]),
     hours: {
       windows: [
@@ -340,7 +340,7 @@ export const establishments: Establishment[] = [
     socials: {},
     description:
       "Italian restaurant with a bar and patio and a Wine Spectator Award of Excellence wine list. Weekday happy hour with half-price small plates, pizza and pasta.",
-    atmosphere: ["Wine", "Patio", "Italian", "Date night"],
+    atmosphere: ["Italian", "Patio", "Charming", "Casual", "Date night"],
     categories: ["restaurant", "wine_bar"],
     features: { outdoorSeating: true, sportsBar: false, liveMusic: null, coverCharge: null },
     entryPolicy: noEntryPolicy(["src-cg-menus"]),
@@ -375,9 +375,9 @@ export const establishments: Establishment[] = [
     socials: {},
     description:
       "Craft beer bar and kitchen at the east end of Main Street with about 20 taps (per Visit Delaware). Bingo on Mondays, trivia on Tuesdays, and live music on Saturday nights. Walk-ins only except Easter and Mother's Day.",
-    atmosphere: ["Craft beer", "Trivia", "Live music", "Brunch"],
+    atmosphere: ["Craft beer", "Covered patio", "Dog-friendly patio", "Trivia", "Live music", "Brunch"],
     categories: ["bar", "restaurant"],
-    features: { outdoorSeating: null, sportsBar: null, liveMusic: true, coverCharge: null },
+    features: { outdoorSeating: true, sportsBar: null, liveMusic: true, coverCharge: null },
     entryPolicy: noEntryPolicy(["src-gr-newark"]),
     hours: {
       windows: [
@@ -438,9 +438,9 @@ export const establishments: Establishment[] = [
     socials: { instagram: "https://www.instagram.com/tavernamainstreet" },
     description:
       "Rustic Italian restaurant with a marble bar, homemade pastas and coal-fired pizzas. Sunday brunch.",
-    atmosphere: ["Italian", "Restaurant bar", "Brunch"],
+    atmosphere: ["Italian", "Rustic", "Patio", "Casual", "Restaurant bar", "Brunch"],
     categories: ["restaurant"],
-    features: { outdoorSeating: null, sportsBar: false, liveMusic: null, coverCharge: false },
+    features: { outdoorSeating: true, sportsBar: false, liveMusic: null, coverCharge: false },
     entryPolicy: noEntryPolicy(["src-tv-location"]),
     hours: {
       windows: [
@@ -464,7 +464,7 @@ export const establishments: Establishment[] = [
     socials: {},
     description:
       "Historic tavern at the west end of Main Street (at New London Road) with a full bar, bar dining and late-night service, per its OpenTable listing. Its own website could not be reached on 2026-12-07, so hours and specials here are unconfirmed.",
-    atmosphere: ["Historic tavern", "Late night", "Full bar"],
+    atmosphere: ["Historic tavern", "Neighborhood spot", "Smart casual", "Late night"],
     categories: ["bar", "restaurant", "pub"],
     features: { outdoorSeating: null, sportsBar: null, liveMusic: null, coverCharge: null },
     entryPolicy: noEntryPolicy(["src-dp-opentable"]),

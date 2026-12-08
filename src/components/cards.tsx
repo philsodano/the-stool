@@ -129,8 +129,27 @@ export function VenueCard({ view }: { view: VenueView }) {
           {open.label}
           {view.specialsToday > 0 ? ` · ${view.specialsToday} specials today` : ""}
         </p>
+        <VenueTraits venue={venue} className="mt-2" />
       </div>
     </Card>
+  );
+}
+
+/** Outdoor seating, sports bar, live music and vibe tags. Unknown features are simply not shown. */
+export function VenueTraits({ venue, className, max = 4 }: { venue: VenueView["venue"]; className?: string; max?: number }) {
+  const f = venue.features;
+  const facts = [
+    f.outdoorSeating === true && "Outdoor seating",
+    f.sportsBar === true && "Sports bar",
+    f.liveMusic === true && "Live music",
+  ].filter(Boolean) as string[];
+  const vibe = venue.atmosphere.filter((a) => !facts.some((x) => x.toLowerCase() === a.toLowerCase())).slice(0, max);
+  if (!facts.length && !vibe.length) return null;
+  return (
+    <div className={cx("flex flex-wrap gap-1", className)}>
+      {facts.map((x) => <span key={x} className="rounded-full bg-forest/10 px-2 py-0.5 text-[11px] font-semibold text-forest dark:bg-cream/10 dark:text-cream">{x}</span>)}
+      {vibe.map((a) => <span key={a} className="rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">{a}</span>)}
+    </div>
   );
 }
 
