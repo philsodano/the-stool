@@ -151,8 +151,6 @@ export type FilterKey =
   | "happy_hour_now"
   | "food"
   | "beer"
-  | "cocktail"
-  | "wine"
   | "live_music"
   | "outdoor"
   | "sports_bar"
@@ -164,8 +162,6 @@ export const FILTERS: { key: FilterKey; label: string }[] = [
   { key: "happy_hour_now", label: "Happy hour now" },
   { key: "food", label: "Food deals" },
   { key: "beer", label: "Beer specials" },
-  { key: "cocktail", label: "Cocktail specials" },
-  { key: "wine", label: "Wine" },
   { key: "live_music", label: "Live music" },
   { key: "outdoor", label: "Outdoor seating" },
   { key: "sports_bar", label: "Sports bars" },
@@ -176,8 +172,6 @@ export const FILTERS: { key: FilterKey; label: string }[] = [
 const DEAL_FILTERS: Partial<Record<FilterKey, DealType[]>> = {
   food: ["food"],
   beer: ["beer"],
-  cocktail: ["cocktail", "spirits"],
-  wine: ["wine"],
 };
 
 export function venueMatches(v: VenueView, filters: Set<FilterKey>, specials: SpecialView[], query = ""): boolean {
@@ -205,11 +199,11 @@ export function venueMatches(v: VenueView, filters: Set<FilterKey>, specials: Sp
 export function specialMatches(s: SpecialView, filters: Set<FilterKey>, venue: VenueView | undefined, query = ""): boolean {
   const q = query.trim().toLowerCase();
   if (q && ![s.special.title, s.special.description ?? "", s.venue.name].join(" ").toLowerCase().includes(q)) return false;
-  const deals = (["food", "beer", "cocktail", "wine"] as FilterKey[]).filter((f) => filters.has(f));
+  const deals = (["food", "beer"] as FilterKey[]).filter((f) => filters.has(f));
   if (deals.length && !deals.some((f) => s.special.dealTypes.some((t) => DEAL_FILTERS[f]!.includes(t)))) return false;
   if (filters.has("happy_hour_now") && s.status.timing !== "active") return false;
   if (venue) {
-    const venueOnly = new Set([...filters].filter((f) => !["food", "beer", "cocktail", "wine", "happy_hour_now"].includes(f)));
+    const venueOnly = new Set([...filters].filter((f) => !["food", "beer", "happy_hour_now"].includes(f)));
     if (!venueMatches(venue, venueOnly, [], "")) return false;
   }
   return true;

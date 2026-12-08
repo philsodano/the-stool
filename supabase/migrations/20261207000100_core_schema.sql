@@ -16,7 +16,7 @@ create type public.town_status as enum ('draft', 'coming_soon', 'live');
 create type public.establishment_status as enum ('active', 'temporarily_closed', 'closed');
 create type public.exception_type as enum ('closed', 'modified_hours');
 create type public.special_category as enum ('happy_hour', 'daily', 'late_night', 'brunch', 'seasonal', 'game_day', 'one_time', 'food');
-create type public.deal_type as enum ('food', 'beer', 'cocktail', 'wine', 'spirits', 'non_alcoholic');
+create type public.deal_type as enum ('food', 'beer', 'spirits', 'non_alcoholic');
 create type public.schedule_kind as enum ('recurring', 'one_time', 'unscheduled');
 create type public.event_kind as enum ('live_band', 'dj', 'acoustic', 'open_mic', 'karaoke', 'trivia', 'bingo', 'game_day', 'themed', 'special');
 create type public.moderation_status as enum ('draft', 'pending_review', 'published', 'rejected', 'archived');

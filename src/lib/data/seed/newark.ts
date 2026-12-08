@@ -186,7 +186,7 @@ export const establishments: Establishment[] = [
     website: "https://www.santafemexicangrill.com/newark/",
     socials: { instagram: "https://www.instagram.com/santafemexicangrill/" },
     description:
-      "Mexican grill and bar known for margaritas. Weekday happy hour 3:30 to 6:30 PM with posted prices on margaritas, drafts, rail drinks and bar food. Weekend brunch.",
+      "Mexican grill and bar known for margaritas. Weekday happy hour 3:30 to 6:30 PM with posted prices on drafts, rail drinks and bar food. Weekend brunch.",
     atmosphere: ["Margaritas", "Mexican", "Brunch"],
     categories: ["restaurant", "bar"],
     features: { outdoorSeating: null, sportsBar: null, liveMusic: null, coverCharge: null },
@@ -334,7 +334,7 @@ export const establishments: Establishment[] = [
     website: "https://www.caffegelato.net/",
     socials: {},
     description:
-      "Italian restaurant with a bar and patio and a Wine Spectator Award of Excellence wine list. Weekday happy hour with half-price small plates, pizza and pasta, and a Friday–Saturday \"Nightcap\" with half-price martinis and cocktails (entrée purchase required).",
+      "Italian restaurant with a bar and patio and a Wine Spectator Award of Excellence wine list. Weekday happy hour with half-price small plates, pizza and pasta.",
     atmosphere: ["Wine", "Patio", "Italian", "Date night"],
     categories: ["restaurant", "wine_bar"],
     features: { outdoorSeating: true, sportsBar: false, liveMusic: null, coverCharge: null },
@@ -400,7 +400,7 @@ export const establishments: Establishment[] = [
     website: "https://www.tavernapdg.com/location/taverna-main-street/",
     socials: { instagram: "https://www.instagram.com/tavernamainstreet" },
     description:
-      "Rustic Italian restaurant with a marble bar, homemade pastas and coal-fired pizzas. Sunday brunch includes bottomless mimosas with an entrée purchase (price not posted).",
+      "Rustic Italian restaurant with a marble bar, homemade pastas and coal-fired pizzas. Sunday brunch.",
     atmosphere: ["Italian", "Restaurant bar", "Brunch"],
     categories: ["restaurant"],
     features: { outdoorSeating: null, sportsBar: false, liveMusic: null, coverCharge: false },
@@ -536,14 +536,6 @@ export const happyHours: HappyHour[] = [
     meta: meta(["src-cg-menus"]),
   },
   {
-    id: "hh-caffe-gelato-nightcap",
-    establishmentId: "est-caffe-gelato",
-    title: "Nightcap (Bar & Patio)",
-    schedule: { kind: "recurring", days: [5, 6], start: "20:00", end: null },
-    notes: "Alcohol specials require an entrée purchase.",
-    meta: meta(["src-cg-menus"]),
-  },
-  {
     id: "hh-grain",
     establishmentId: "est-grain",
     title: "Happy Hour",
@@ -567,9 +559,6 @@ export const specials: Special[] = [
   // --- Santa Fe happy hour (official HH menu, exact prices) ---
   ...(
     [
-      ["sf-lucky-duck", "18 oz Lucky Duck Marg", 7, ["cocktail"]],
-      ["sf-fishbowl", "Classic Fishbowl Margs", 6, ["cocktail"]],
-      ["sf-skinnies", "12 oz Hand Shaken Skinnies", 8, ["cocktail"]],
       ["sf-drafts", "All Draft Beer", 5, ["beer"]],
       ["sf-rails", "Rail Drinks", 5, ["spirits"]],
       ["sf-queso", "Queso and Chips (Blanco or Flameado)", 5, ["food"]],
@@ -608,9 +597,7 @@ export const specials: Special[] = [
   // --- Caffé Gelato ---
   ...(
     [
-      ["cg-wine", "Featured Wine", 6, null, ["wine"]],
       ["cg-drafts", "Craft Drafts", 6, null, ["beer"]],
-      ["cg-martinis", "Martinis", 8, null, ["cocktail"]],
       ["cg-small-plates", "Small Plates", null, "½ price", ["food"]],
       ["cg-pizza", "Pizza", null, "½ price", ["food"]],
       ["cg-pasta", "Pasta", null, "½ price", ["food"]],
@@ -630,32 +617,6 @@ export const specials: Special[] = [
       meta: meta(["src-cg-menus"]),
     }),
   ),
-  sp({
-    id: "cg-nightcap-martinis",
-    establishmentId: "est-caffe-gelato",
-    happyHourId: "hh-caffe-gelato-nightcap",
-    title: "Martinis",
-    category: "late_night",
-    dealTypes: ["cocktail"],
-    price: null,
-    priceText: "½ price",
-    restrictions: "Bar & patio. Requires entrée purchase.",
-    schedule: hhSched("hh-caffe-gelato-nightcap"),
-    meta: meta(["src-cg-menus"]),
-  }),
-  sp({
-    id: "cg-nightcap-cocktails",
-    establishmentId: "est-caffe-gelato",
-    happyHourId: "hh-caffe-gelato-nightcap",
-    title: "Cocktails",
-    category: "late_night",
-    dealTypes: ["cocktail"],
-    price: null,
-    priceText: "½ price",
-    restrictions: "Bar & patio. Requires entrée purchase.",
-    schedule: hhSched("hh-caffe-gelato-nightcap"),
-    meta: meta(["src-cg-menus"]),
-  }),
 
   // --- Rockwell's happy hour bar menu (prices listed; discount not stated) ---
   ...(
@@ -704,18 +665,6 @@ export const specials: Special[] = [
     title: "Industry Night: Rumple Minze shots",
     category: "late_night",
     dealTypes: ["spirits"],
-    price: 5,
-    priceText: null,
-    restrictions: null,
-    schedule: { kind: "recurring", days: [0], start: "22:00", end: "01:00" },
-    meta: meta(["src-gp-newark"]),
-  }),
-  sp({
-    id: "gp-industry-cherry-bomb",
-    establishmentId: "est-grotto-pizza",
-    title: "Industry Night: Cherry Bombs",
-    category: "late_night",
-    dealTypes: ["cocktail"],
     price: 5,
     priceText: null,
     restrictions: null,
@@ -843,7 +792,6 @@ export const specials: Special[] = [
   ...(
     [
       ["kk-hh-drafts", "Select drafts", "$1 off", ["beer"]],
-      ["kk-hh-wine", "House wines", "$5 off", ["wine"]],
       ["kk-hh-titos-jack", "Tito's and Jack's family mixed drinks", "$1 off", ["spirits"]],
       ["kk-hh-western-son", "Western Son mixed drinks", "$2 off", ["spirits"]],
       ["kk-hh-teremana", "Teremana Tequila shots", "$6 off (as written)", ["spirits"]],
@@ -865,10 +813,6 @@ export const specials: Special[] = [
   ),
   ...(
     [
-      ["kk-tue-margs", "Margaritas", 5, null, 2],
-      ["kk-tue-fruity-margs", "Fruity margaritas", 6, null, 2],
-      ["kk-tue-baja", "Tito's Baja Lemonade", 7, null, 2],
-      ["kk-wed-crown", "Crown Royal mixed drinks", 7.5, null, 3],
       ["kk-thu-bud-tower", "Bud Light towers", 20, null, 4],
       ["kk-thu-hoop-tower", "Hoop Tea towers", 20, null, 4],
     ] as const
@@ -878,7 +822,7 @@ export const specials: Special[] = [
       establishmentId: "est-klondike-kates",
       title,
       category: "daily",
-      dealTypes: id.includes("tower") || id.includes("hoop") ? ["beer"] : ["cocktail"],
+      dealTypes: ["beer"],
       price,
       priceText,
       restrictions: null,
@@ -886,24 +830,11 @@ export const specials: Special[] = [
       meta: meta(["src-kk-menus"], "confirmed", "Listed under \"Late Night Weekly Specials\"; time window not stated."),
     }),
   ),
-  sp({
-    id: "kk-wed-crushes",
-    establishmentId: "est-klondike-kates",
-    title: "Crushes",
-    category: "daily",
-    dealTypes: ["cocktail"],
-    price: 6,
-    priceText: null,
-    restrictions: null,
-    schedule: { kind: "recurring", days: [3], start: null, end: null, allDay: true },
-    meta: meta(["src-kk-menus"], "confirmed", "Posted as \"all day\" Wednesday."),
-  }),
   ...(
     [
       ["kk-late-pounders", "Bud Light Pounders", 3, ["beer"]],
       ["kk-late-blue-hen", "Blue Hen Shots", 3, ["spirits"]],
       ["kk-late-nutrl", "NUTRLs", 4, ["spirits"]],
-      ["kk-late-punch", "Kate's Punch", 4, ["cocktail"]],
       ["kk-late-hoop-pints", "Hoop Tea Pints", 3, ["beer"]],
       ["kk-late-white-claw", "White Claws", 3, ["beer"]],
     ] as const
@@ -935,25 +866,6 @@ export const specials: Special[] = [
     schedule: { kind: "recurring", days: [4], start: "22:00", end: null },
     meta: meta(["src-kk-menus"]),
   }),
-  ...(
-    [
-      ["kk-brunch-mimosa", "Mimosas", 5],
-      ["kk-brunch-bloody", "Bloody Marys", 5],
-    ] as const
-  ).map(([id, title, price]) =>
-    sp({
-      id,
-      establishmentId: "est-klondike-kates",
-      title,
-      category: "brunch",
-      dealTypes: ["cocktail"],
-      price,
-      priceText: null,
-      restrictions: null,
-      schedule: { kind: "recurring", days: [6, 0], start: "10:00", end: "14:00" },
-      meta: meta(["src-kk-menus", "src-kk-home"]),
-    }),
-  ),
   sp({
     id: "kk-kids-eat-free",
     establishmentId: "est-klondike-kates",
@@ -968,18 +880,6 @@ export const specials: Special[] = [
   }),
 
   // --- Taverna ---
-  sp({
-    id: "tv-bottomless-mimosas",
-    establishmentId: "est-taverna",
-    title: "Bottomless Mimosas",
-    category: "brunch",
-    dealTypes: ["cocktail"],
-    price: null,
-    priceText: "Price not posted",
-    restrictions: "With purchase of an entrée.",
-    schedule: { kind: "recurring", days: [0], start: "11:00", end: "15:00" },
-    meta: meta(["src-tv-fooddrink", "src-tv-location"], "confirmed", "Brunch hours from the location page; price not posted."),
-  }),
 
   // --- Deer Park: specials visible in Toast ordering, schedule unknown ---
   ...(

@@ -37,9 +37,9 @@ export function SpecialsScreen({ initialDay, initialNow }: { initialDay: number;
         const v = venues.get(h.venue.id);
         const q = query.trim().toLowerCase();
         if (q && !`${h.venue.name} ${h.items.map((i) => i.title).join(" ")}`.toLowerCase().includes(q)) return false;
-        const dealFilters = (["food", "beer", "cocktail", "wine"] as FilterKey[]).filter((f) => filters.has(f));
+        const dealFilters = (["food", "beer"] as FilterKey[]).filter((f) => filters.has(f));
         if (dealFilters.length && !h.items.some((i) => specialMatches({ special: i, venue: h.venue, happyHour: h.happyHour, status: h.status }, new Set(dealFilters), undefined))) return false;
-        const venueOnly = new Set([...filters].filter((f) => !["food", "beer", "cocktail", "wine", "happy_hour_now"].includes(f)));
+        const venueOnly = new Set([...filters].filter((f) => !["food", "beer", "happy_hour_now"].includes(f)));
         return !v || venueMatches(v, venueOnly, [], "");
       }),
     [data, now, date, filters, query, venues],
@@ -70,8 +70,8 @@ export function SpecialsScreen({ initialDay, initialNow }: { initialDay: number;
             </Chip>
           ))}
         </div>
-        <SearchBox value={query} onChange={setQuery} placeholder="Search margaritas, wings, $5…" />
-        <FilterChips active={filters} onToggle={toggle} keys={isToday ? ["happy_hour_now", "food", "beer", "cocktail", "wine", "open_now", "outdoor", "sports_bar", "nearby"] : ["food", "beer", "cocktail", "wine", "outdoor", "sports_bar", "nearby"]} />
+        <SearchBox value={query} onChange={setQuery} placeholder="Search drafts, wings, $5…" />
+        <FilterChips active={filters} onToggle={toggle} keys={isToday ? ["happy_hour_now", "food", "beer", "open_now", "outdoor", "sports_bar", "nearby"] : ["food", "beer", "outdoor", "sports_bar", "nearby"]} />
       </div>
 
       <section aria-labelledby="hh-title">

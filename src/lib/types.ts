@@ -163,7 +163,7 @@ export interface Announcement {
   meta: VerificationMeta;
 }
 
-export type DealType = "food" | "beer" | "cocktail" | "wine" | "spirits" | "non_alcoholic";
+export type DealType = "food" | "beer" | "spirits" | "non_alcoholic";
 
 export type SpecialCategory =
   | "happy_hour"

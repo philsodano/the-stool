@@ -87,7 +87,6 @@ export function Dashboard() {
 // ---------------------------------------------------------------------------
 const TEMPLATES: { key: string; label: string; category: SpecialCategory; deal: DealType[]; title: string }[] = [
   { key: "drink", label: "Drink special", category: "daily", deal: ["beer"], title: "" },
-  { key: "cocktail", label: "Cocktail", category: "daily", deal: ["cocktail"], title: "" },
   { key: "food", label: "Food deal", category: "food", deal: ["food"], title: "" },
   { key: "late", label: "Late night", category: "late_night", deal: ["beer"], title: "" },
   { key: "gameday", label: "Game day", category: "game_day", deal: ["beer", "food"], title: "Game day special" },

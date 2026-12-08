@@ -64,7 +64,7 @@ async function main() {
 
   const count = async (sql: string) => Number((await db.query<{ n: number }>(sql)).rows[0].n);
   check("10 establishments seeded", (await count("select count(*)::int n from establishments")) === 10);
-  check("specials seeded", (await count("select count(*)::int n from specials")) > 50);
+  check(`specials seeded (${newarkDataset.specials.length})`, (await count("select count(*)::int n from specials")) === newarkDataset.specials.length);
   check("every special has a source", (await count("select count(*)::int n from specials where cardinality(source_ids) = 0")) === 0);
   check("every event has a source", (await count("select count(*)::int n from events where cardinality(source_ids) = 0")) === 0);
   check("happy-hour items link to a happy hour", (await count("select count(*)::int n from specials where category = 'happy_hour' and happy_hour_id is null")) === 0);
